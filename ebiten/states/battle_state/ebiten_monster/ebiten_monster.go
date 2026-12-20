@@ -1,0 +1,113 @@
+package ebiten_monster
+
+import (
+	"canon-tower-defense/debug"
+	"canon-tower-defense/ebiten/ebiten_sound"
+	"canon-tower-defense/ebiten/ebiten_sprite"
+	"canon-tower-defense/game"
+	"github.com/hajimehoshi/ebiten/v2"
+)
+
+const animationSpeed = 0.1
+
+type EbitenMonsterAnimationsSprites struct {
+	Idle   ebiten_sprite.AnimatedSprite // also used while moving
+	Hit    ebiten_sprite.AnimatedSprite
+	Dead   ebiten_sprite.AnimatedSprite
+	Attack ebiten_sprite.AnimatedSprite
+}
+
+type EbitenMonsterSoundEffects struct {
+	Hit  ebiten_sound.Sound
+	Dead ebiten_sound.Sound
+}
+
+type EbitenMonsterState interface {
+	draw(screen *ebiten.Image)
+	update()
+	stateName() string
+	// busy: the monster is playing an animation the turn has to wait for.
+	busy() bool
+}
+
+type EbitenMonster struct {
+	state             EbitenMonsterState
+	monster           *game.Monster
+	layout            BoardLayout
+	sprite            *ebiten_sprite.EbitenAnimatedSprite
+	animationsSprites EbitenMonsterAnimationsSprites
+	soundEffects      EbitenMonsterSoundEffects
+	lifeLine          *LifeLine
+}
+
+func NewEbitenMonster(monster *game.Monster, layout BoardLayout) *EbitenMonster {
+	c := &EbitenMonster{
+		monster:           monster,
+		layout:            layout,
+		animationsSprites: LoadMonsterImages(monster),
+		soundEffects:      LoadMonsterSounds(monster),
+	}
+
+	c.setAnimation(c.animationsSprites.Idle, 1, layout.Center(monster))
+	c.state = NewIdleState(c)
+
+	ll := NewLifeLineFromRectangle(int(monster.MaxLife), c.sprite.GetRectangle())
+	c.lifeLine = &ll
+
+	return c
+}
+
+// facing: enemies walk down the screen, the player team walks up.
+func (e *EbitenMonster) facing() int {
+	if e.monster.Side == game.PlayerSide {
+		return ebiten_sprite.FacingUp
+	}
+	return ebiten_sprite.FacingDown
+}
+
+// setAnimation swaps the sprite for another animation, centred at `at`, facing the team's direction.
+func (e *EbitenMonster) setAnimation(a ebiten_sprite.AnimatedSprite, scale float64, at ebiten_sprite.ScreenCoordinate) {
+	sprite := ebiten_sprite.NewFromCentralPoint(at.X, at.Y, a, scale, animationSpeed)
+	sprite.SetDirectionRow(e.facing())
+	e.sprite = &sprite
+}
+
+func (e *EbitenMonster) setState(state EbitenMonsterState) {
+	debug.Printf("%s transitioning to : %s", e.monster.Name, state.stateName())
+	e.state = state
+}
+
+func (e *EbitenMonster) Draw(screen *ebiten.Image) {
+	e.state.draw(screen)
+}
+
+func (e *EbitenMonster) Update() {
+	e.state.update()
+	e.lifeLine.Update(e.sprite.GetRectangle())
+}
+
+// MoveToBoardPosition walks the sprite to where the domain monster is now (after the team moved).
+func (e *EbitenMonster) MoveToBoardPosition() {
+	if !e.monster.IsAlive() {
+		return
+	}
+	destination := e.layout.Center(e.monster)
+	if destination == e.sprite.Position() {
+		return
+	}
+	e.setState(NewMonsterMoveState(e, destination))
+}
+
+// Attack plays the attack animation once.
+func (e *EbitenMonster) Attack() {
+	e.setState(NewMonsterAttackState(e))
+}
+
+// Hit plays the hit animation once and updates the life line; then idles or dies.
+func (e *EbitenMonster) Hit() {
+	e.setState(NewMonsterHitState(e))
+}
+
+func (e *EbitenMonster) IsBusy() bool {
+	return e.state.busy()
+}

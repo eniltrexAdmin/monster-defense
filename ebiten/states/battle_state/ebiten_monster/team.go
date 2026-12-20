@@ -1,0 +1,70 @@
+package ebiten_monster
+
+import (
+	"canon-tower-defense/game"
+	"github.com/hajimehoshi/ebiten/v2"
+)
+
+// EbitenMonsterTeam draws one game.MonsterTeam (enemy or player).
+type EbitenMonsterTeam struct {
+	team      *game.MonsterTeam
+	layout    BoardLayout
+	monsters  []*EbitenMonster
+	byMonster map[*game.Monster]*EbitenMonster
+}
+
+func NewEbitenMonsterTeam(team *game.MonsterTeam, layout BoardLayout) *EbitenMonsterTeam {
+	emt := &EbitenMonsterTeam{
+		team:      team,
+		layout:    layout,
+		byMonster: make(map[*game.Monster]*EbitenMonster),
+	}
+	emt.Sync()
+	return emt
+}
+
+// Sync adds a sprite for every domain monster that doesn't have one yet
+// (e.g. when the player deploys a new monster).
+func (emt *EbitenMonsterTeam) Sync() {
+	for _, m := range emt.team.Monsters {
+		if _, exists := emt.byMonster[m]; exists {
+			continue
+		}
+		em := NewEbitenMonster(m, emt.layout)
+		emt.monsters = append(emt.monsters, em)
+		emt.byMonster[m] = em
+	}
+}
+
+// Find returns the sprite of a domain monster, or nil.
+func (emt *EbitenMonsterTeam) Find(m *game.Monster) *EbitenMonster {
+	return emt.byMonster[m]
+}
+
+func (emt *EbitenMonsterTeam) Draw(screen *ebiten.Image) {
+	for _, m := range emt.monsters {
+		m.Draw(screen)
+	}
+}
+
+func (emt *EbitenMonsterTeam) Update() {
+	for _, m := range emt.monsters {
+		m.Update()
+	}
+}
+
+// MoveToBoardPositions animates every monster to its new domain position.
+func (emt *EbitenMonsterTeam) MoveToBoardPositions() {
+	for _, m := range emt.monsters {
+		m.MoveToBoardPosition()
+	}
+}
+
+func (emt *EbitenMonsterTeam) IsBusy() bool {
+	for _, m := range emt.monsters {
+		if m.IsBusy() {
+			return true
+		}
+	}
+	return false
+}
