@@ -1,5 +1,7 @@
 package game
 
+import "sort"
+
 // at some point just having one index should suffice:
 // satting the "goal" like 6 or 7, and total rows
 // so a monster i from -5 to goal, when it's on 0 or more it's visible
@@ -17,26 +19,111 @@ package game
 //1           4
 //0           5                     x = 6 -0 -1 = 5
 
+// MonsterTeam is used for both sides: the enemy team and the player team.
+// Both teams point to the same Battleground.
 type MonsterTeam struct {
-	Battleground Battleground
+	Battleground *Battleground
+	Side         Side
 	Monsters     []*Monster
 }
 
-func NewMonsterTeam(bg Battleground) MonsterTeam {
+func NewMonsterTeam(bg *Battleground, side Side) MonsterTeam {
 	return MonsterTeam{
 		Battleground: bg,
+		Side:         side,
 	}
 }
 
-func (mt *MonsterTeam) AddMonster(indexRow, indexColumn int, m MonsterTemplate) {
-	bgColumn := BattleGroundColumn(indexColumn)
-	bgRow := BattleGroundRow(indexRow)
-	monsterInBg := newMonsterInBattleGround(mt.Battleground, bgColumn, bgRow, m)
-	mt.Monsters = append(mt.Monsters, &monsterInBg)
+func NewEnemyTeam(bg *Battleground) MonsterTeam {
+	return NewMonsterTeam(bg, EnemySide)
 }
 
+func NewPlayerTeam(bg *Battleground) MonsterTeam {
+	return NewMonsterTeam(bg, PlayerSide)
+}
+
+// AddMonster puts a new monster of this team on the battleground.
+// It fails if the cell is already taken by any monster.
+func (mt *MonsterTeam) AddMonster(indexRow, indexColumn int, m MonsterTemplate) error {
+	p := Position{Row: BattleGroundRow(indexRow), Column: BattleGroundColumn(indexColumn)}
+	mt.Battleground.checkIndexPosition(p.Row, p.Column)
+	monster := newMonster(mt.Side, m)
+	if err := mt.Battleground.place(monster, p); err != nil {
+		return err
+	}
+	mt.Monsters = append(mt.Monsters, monster)
+	return nil
+}
+
+// charge moves every living monster of the team. A monster can't move into a cell
+// taken by any monster (team mate or opponent): the battleground knows.
+// The monsters in front move first, so the ones behind can follow if the front one advanced.
 func (mt *MonsterTeam) charge() {
-	for _, monster := range mt.Monsters {
+	for _, monster := range mt.frontFirst() {
+		if !monster.IsAlive() {
+			continue
+		}
 		monster.Move(mt.Battleground)
 	}
+}
+
+// frontFirst returns the monsters ordered from the most advanced to the least, given the team's direction.
+func (mt *MonsterTeam) frontFirst() []*Monster {
+	ordered := make([]*Monster, len(mt.Monsters))
+	copy(ordered, mt.Monsters)
+	dir := mt.Side.rowDirection()
+	sort.SliceStable(ordered, func(i, j int) bool {
+		return ordered[i].CurrentRow*dir > ordered[j].CurrentRow*dir
+	})
+	return ordered
+}
+
+// MonsterAttacked tells the UI who hit whom, so it can play the attack and hit animations.
+type MonsterAttacked struct {
+	Attacker *Monster
+	Target   *Monster
+	Damage   HP
+	Killed   bool
+}
+
+// attack: every living monster of the team hits the opponent right in front of it (same column,
+// next row in its direction), if there's one. Each monster can only be hit once per turn.
+// Dead monsters are removed from the battleground, so they stop blocking.
+func (mt *MonsterTeam) attack(turn Turn) []MonsterAttacked {
+	var attacks []MonsterAttacked
+	dir := mt.Side.rowDirection()
+	for _, attacker := range mt.frontFirst() {
+		if !attacker.IsAlive() {
+			continue
+		}
+		front := Position{Row: attacker.CurrentRow + dir, Column: attacker.CurrentColumn}
+		target := mt.Battleground.MonsterAt(front)
+		if target == nil || target.Side == attacker.Side {
+			continue
+		}
+		before := target.HealthPoints
+		if !target.Hit(attacker, turn) {
+			continue
+		}
+		killed := !target.IsAlive()
+		if killed {
+			mt.Battleground.remove(target)
+		}
+		attacks = append(attacks, MonsterAttacked{
+			Attacker: attacker,
+			Target:   target,
+			Damage:   before - target.HealthPoints,
+			Killed:   killed,
+		})
+	}
+	return attacks
+}
+
+func (mt *MonsterTeam) AnyAlive() bool {
+	for _, m := range mt.Monsters {
+		if m.IsAlive() {
+			return true
+		}
+	}
+	return false
 }

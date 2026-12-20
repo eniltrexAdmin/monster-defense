@@ -2,41 +2,50 @@ package game
 
 import (
 	"canon-tower-defense/debug"
+	"fmt"
 )
-
-type CanonBuilder struct{}
-
-func (cd CanonBuilder) Create() Canon {
-	return BuildCanon(1)
-}
 
 type Turn int
 
+// Phase is the step of the turn the game is in. A turn goes:
+// player action -> player team moves -> player team attacks -> enemy team moves -> enemy team attacks.
+type Phase uint8
+
+const (
+	PlayerActionPhase Phase = iota
+	PlayerMovePhase
+	PlayerAttackPhase
+	EnemyMovePhase
+	EnemyAttackPhase
+)
+
 type CanonTDGame struct {
 	level        int
-	Battleground Battleground
-	CanonDeck    CanonDeck
-	MonsterTeam  MonsterTeam
-	CanonBuilder CanonBuilder
+	Battleground *Battleground
+	EnemyTeam    MonsterTeam
+	PlayerTeam   MonsterTeam
 	Turns        []UserActions
-	playerTurn   bool
+	turn         Turn
+	phase        Phase
 }
 
 const TotalLevels int = 20
 
+// LevelGenerator builds the battleground and the enemy team for a level.
+// The enemy team must point to the returned battleground.
 type LevelGenerator interface {
-	Generate(level int) (Battleground, CanonDeck, MonsterTeam)
+	Generate(level int) (*Battleground, MonsterTeam)
 }
 
 func Start(lg LevelGenerator, level int) CanonTDGame {
-	bg, cd, mt := lg.Generate(level)
+	bg, enemies := lg.Generate(level)
 
 	return CanonTDGame{
 		level:        level,
 		Battleground: bg,
-		CanonDeck:    cd,
-		MonsterTeam:  mt,
-		playerTurn:   true,
+		EnemyTeam:    enemies,
+		PlayerTeam:   NewPlayerTeam(bg),
+		phase:        PlayerActionPhase,
 	}
 }
 
@@ -53,66 +62,82 @@ func (e DomainEvent) OccurredOn() string {
 }
 
 func (g *CanonTDGame) CurrentTurn() Turn {
-	debug.Printf("Turns: %+v", g.Turns)
-	return Turn(len(g.Turns))
+	return g.turn
 }
 
-func (g *CanonTDGame) DeployCannon(column int) {
-	if !g.playerTurn {
-		panic("its not player turn!")
-	}
-	c := g.CanonBuilder.Create()
-	de := g.CanonDeck.deployCannon(BattleGroundColumn(column), &c)
-	g.Turns = append(g.Turns, de)
-	g.playerTurn = false
+func (g *CanonTDGame) CurrentPhase() Phase {
+	return g.phase
 }
 
-func (g *CanonTDGame) MoveCannon(origin, destination int) {
-	if !g.playerTurn {
-		panic("its not player turn!")
+func (g *CanonTDGame) checkPhase(expected Phase) {
+	if g.phase != expected {
+		panic(fmt.Sprintf("wrong phase: expected %d, game is in %d", expected, g.phase))
 	}
-	de, err := g.CanonDeck.MoveCanon(BattleGroundColumn(origin), BattleGroundColumn(destination))
-	if err != nil {
-		panic(err)
-	}
-	g.Turns = append(g.Turns, de)
-	g.playerTurn = false
 }
 
-// HitMonster returns whether the hit counted (see Monster.Hit).
-func (g *CanonTDGame) HitMonster(c *Canon, m *Monster) bool {
-	debug.Printf("about to damage %d to monster with life %d on turn %d", c.Damage, m.HealthPoints, g.CurrentTurn())
-	hit := m.Hit(c, g.CurrentTurn())
+// EndPlayerAction finishes the player's action (for now the player can only pass).
+// TODO: placing a monster from the pool will be the player's action, and it will end it.
+func (g *CanonTDGame) EndPlayerAction() {
+	g.checkPhase(PlayerActionPhase)
+	g.phase = PlayerMovePhase
+}
+
+func (g *CanonTDGame) PlayerTeamMoves() {
+	g.checkPhase(PlayerMovePhase)
+	g.PlayerTeam.charge()
+	g.phase = PlayerAttackPhase
+}
+
+func (g *CanonTDGame) PlayerTeamAttacks() []MonsterAttacked {
+	g.checkPhase(PlayerAttackPhase)
+	attacks := g.PlayerTeam.attack(g.turn)
+	g.phase = EnemyMovePhase
+	return attacks
+}
+
+func (g *CanonTDGame) EnemyTeamMoves() {
+	g.checkPhase(EnemyMovePhase)
+	g.EnemyTeam.charge()
+	g.phase = EnemyAttackPhase
+}
+
+// EnemyTeamAttacks is the last step of the turn: afterward it's the player's turn again.
+func (g *CanonTDGame) EnemyTeamAttacks() []MonsterAttacked {
+	g.checkPhase(EnemyAttackPhase)
+	attacks := g.EnemyTeam.attack(g.turn)
+	g.turn++
+	g.phase = PlayerActionPhase
 	g.printBattleGround()
-	return hit
+	return attacks
 }
 
-func (g *CanonTDGame) MonstersCharge() {
-	if g.playerTurn {
-		panic("its not monster turn!")
+// EnemiesDefeated: the player wins when no enemy is alive.
+func (g *CanonTDGame) EnemiesDefeated() bool {
+	return !g.EnemyTeam.AnyAlive()
+}
+
+// EnemyReachedBase: the player loses when a living enemy walks past row 0.
+func (g *CanonTDGame) EnemyReachedBase() bool {
+	for _, m := range g.EnemyTeam.Monsters {
+		if m.IsAlive() && m.CurrentRow < 0 {
+			return true
+		}
 	}
-	g.MonsterTeam.charge()
-	g.playerTurn = true
+	return false
 }
 
 func (g *CanonTDGame) printBattleGround() {
-	for _, monster := range g.MonsterTeam.Monsters {
-		debug.Printf("one Monster with max life %d and current life: %d", monster.MaxLife, monster.HealthPoints)
+	for _, monster := range g.EnemyTeam.Monsters {
+		debug.Printf("enemy %s at row %d column %d, life %d/%d", monster.Name, monster.CurrentRow, monster.CurrentColumn, monster.HealthPoints, monster.MaxLife)
+	}
+	for _, monster := range g.PlayerTeam.Monsters {
+		debug.Printf("player %s at row %d column %d, life %d/%d", monster.Name, monster.CurrentRow, monster.CurrentColumn, monster.HealthPoints, monster.MaxLife)
 	}
 }
 
 func (g *CanonTDGame) GetLeveL() int {
 	return g.level
 }
-
-// Probably this one is just "Server" not needed
-//func (g *CanonTDGame) Fire() {
-//	for column, c := range g.CanonDeck.Canons {
-//		if c != nil {
-//			g.MonsterTeam.DamageMonsters(c, column)
-//		}
-//	}
-//}
 
 type BattleStarted struct {
 	DomainEvent

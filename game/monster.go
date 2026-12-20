@@ -4,54 +4,77 @@ import (
 	"canon-tower-defense/debug"
 )
 
-type BattlegroundMovement uint8
+type HP int64
+type Attack int64
+
+// Side says which team a monster fights for. It decides the direction its rows advance.
+type Side uint8
+
+const (
+	EnemySide Side = iota
+	PlayerSide
+)
+
+// rowDirection: enemies come down towards row 0, the player team goes up.
+func (s Side) rowDirection() BattleGroundRow {
+	if s == PlayerSide {
+		return 1
+	}
+	return -1
+}
 
 type MonsterTemplate struct {
-	Name            string
-	HealthPoints    CanonDamage
-	RowMovement     BattlegroundMovement
-	LateralMovement LateralMovement
+	Name         string
+	HealthPoints HP
+	Attack       Attack
+	Movement     BattleGroundMovement
 }
 
 type Monster struct {
 	Name              string
-	MaxLife           CanonDamage
-	HealthPoints      CanonDamage
-	RowMovement       BattlegroundMovement
-	lateralMovement   LateralMovement
+	Side              Side
+	MaxLife           HP
+	HealthPoints      HP
+	Attack            Attack
+	Movement          BattleGroundMovement
 	CurrentColumn     BattleGroundColumn
 	CurrentRow        BattleGroundRow
 	CurrentVisibleRow BattleGroundRow
 	hitHistory        map[Turn]MonsterHit
 }
 
-func newMonsterInBattleGround(
-	bg Battleground,
-	column BattleGroundColumn,
-	row BattleGroundRow,
-	m MonsterTemplate,
-) Monster {
-	bg.checkIndexPosition(row, column)
-	return Monster{
-		Name:              m.Name,
-		MaxLife:           m.HealthPoints,
-		HealthPoints:      m.HealthPoints,
-		RowMovement:       m.RowMovement,
-		lateralMovement:   m.LateralMovement,
-		CurrentColumn:     column,
-		CurrentRow:        row,
-		CurrentVisibleRow: bg.toVisibleRow(row),
-		hitHistory:        make(map[Turn]MonsterHit),
+// newMonster builds a monster from a template. It is not on the battleground
+// until Battleground.place puts it there.
+func newMonster(side Side, m MonsterTemplate) *Monster {
+	return &Monster{
+		Name:         m.Name,
+		Side:         side,
+		MaxLife:      m.HealthPoints,
+		HealthPoints: m.HealthPoints,
+		Attack:       m.Attack,
+		Movement:     m.Movement,
+		hitHistory:   make(map[Turn]MonsterHit),
 	}
+}
+
+func (m *Monster) Position() Position {
+	return Position{Row: m.CurrentRow, Column: m.CurrentColumn}
+}
+
+// setPosition is only called by the Battleground, to keep its map in sync.
+func (m *Monster) setPosition(bg *Battleground, p Position) {
+	m.CurrentRow = p.Row
+	m.CurrentColumn = p.Column
+	m.CurrentVisibleRow = bg.toVisibleRow(p.Row)
 }
 
 func (m *Monster) IsAlive() bool {
 	return m.HealthPoints > 0
 }
 
-// Hit applies the canon damage and reports whether the monster was really hit.
+// Hit applies the attacker's damage and reports whether the monster was really hit.
 // A monster that is not on the visible board yet, or was already hit this turn, takes no damage.
-func (m *Monster) Hit(c *Canon, turn Turn) bool {
+func (m *Monster) Hit(attacker *Monster, turn Turn) bool {
 	if m.CurrentVisibleRow < 0 {
 		debug.Printf("hitting not visible monster? name: %s, column: %d, row %d", m.Name, m.CurrentVisibleRow, m.CurrentRow)
 		return false
@@ -60,24 +83,36 @@ func (m *Monster) Hit(c *Canon, turn Turn) bool {
 	if _, exists := m.hitHistory[turn]; exists {
 		return false
 	}
-	// TODO I would like to check the column.
-	m.HealthPoints -= c.Damage
+	damage := HP(attacker.Attack)
+	m.HealthPoints -= damage
 	m.hitHistory[turn] = MonsterHit{
-		Damage: c.Damage,
+		Damage: damage,
 		Turn:   turn,
 	}
 	return true
 }
 
 type MonsterHit struct {
-	Damage CanonDamage
+	Damage HP
 	Turn   Turn
 }
 
-func (m *Monster) Move(bg Battleground) {
-	m.CurrentRow = m.CurrentRow - BattleGroundRow(m.RowMovement)
-	m.CurrentVisibleRow = ToVisibleRow(bg.VisibleRows, m.CurrentRow)
-	debug.Printf("monster is in column: %d", m.CurrentColumn)
-	m.CurrentColumn = m.lateralMovement.nextColumnPlacement(*m, bg)
-	debug.Printf("monster moved to column: %d", m.CurrentColumn)
+// Move asks the movement for the next position and goes there only if the cell is free.
+// If it's taken (by an enemy or a team mate) the monster stays where it is.
+// Returns whether the monster moved.
+func (m *Monster) Move(bg *Battleground) bool {
+	next := Position{
+		Row:    m.Movement.nextRowPlacement(*m, bg),
+		Column: m.Movement.nextColumnPlacement(*m, bg),
+	}
+
+	if next == m.Position() {
+		return false
+	}
+	if err := bg.move(m, next); err != nil {
+		debug.Printf("monster %s blocked at column %d row %d: %v", m.Name, m.CurrentColumn, m.CurrentRow, err)
+		return false
+	}
+	debug.Printf("monster %s moved to column %d row %d", m.Name, m.CurrentColumn, m.CurrentRow)
+	return true
 }
