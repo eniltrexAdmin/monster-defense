@@ -1,20 +1,23 @@
 package battle_state
 
 import (
+	"canon-tower-defense/debug"
 	"canon-tower-defense/ebiten/constants"
+	"canon-tower-defense/ebiten/ebiten_sprite"
+	"canon-tower-defense/ebiten/gui_helpers"
 	"canon-tower-defense/ebiten/states"
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_background"
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_deploy"
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_monster"
+	"canon-tower-defense/ebiten/states/battle_state/ebiten_pool"
 	"canon-tower-defense/game"
 	"canon-tower-defense/game/data"
 	"fmt"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
-	"github.com/hajimehoshi/ebiten/v2/text"
 	"github.com/hajimehoshi/ebiten/v2/vector"
 	"golang.org/x/image/font/basicfont"
+	"image"
 	"image/color"
 )
 
@@ -24,6 +27,8 @@ type BattleState struct {
 	game               *game.CanonTDGame
 	ebitenBattleGround ebiten_background.EbitenBattleGround
 	deployZone         ebiten_deploy.DeployZone
+	playerPool         *ebiten_pool.EbitenPlayerPool
+	playButton         ebiten_pool.PlayButton
 	enemyTeam          *ebiten_monster.EbitenMonsterTeam
 	playerTeam         *ebiten_monster.EbitenMonsterTeam
 }
@@ -37,6 +42,8 @@ func NewBattleState(level int) *BattleState {
 		game:               &g,
 		ebitenBattleGround: ebiten_background.NewEbitenBattleGround(g.Battleground),
 		deployZone:         ebiten_deploy.NewDeployZone(g.Battleground),
+		playerPool:         ebiten_pool.NewEbitenPlayerPool(&g.PlayerPool),
+		playButton:         ebiten_pool.NewPlayButton(),
 		enemyTeam:          ebiten_monster.NewEbitenMonsterTeam(&g.EnemyTeam, layout),
 		playerTeam:         ebiten_monster.NewEbitenMonsterTeam(&g.PlayerTeam, layout),
 	}
@@ -46,34 +53,61 @@ func (s *BattleState) Debug() string {
 	return "battleState State"
 }
 
-// Update waits for the player's action. The player can't deploy monsters yet, so for now
-// a click / tap / space just passes, and the turn plays out (move and attack, both teams).
-// TODO replace with deploying a monster from the pool.
+// Update is the player's action: drag monsters from the pool onto the deploy squares
+// (as many as the pool and the free squares allow), then press play to run the turn.
 func (s *BattleState) Update(stack *states.StateStack, keys []ebiten.Key) error {
 	s.enemyTeam.Update()
 	s.playerTeam.Update()
 
-	if playerPassed() {
-		s.game.EndPlayerAction()
-		stack.Push(newTurnState(s.game, s.playerTeam, s.enemyTeam))
+	if st, started := ebiten_sprite.EbitenStrokeStarted(); started {
+		if s.playButton.Contains(st.CurrentPosition()) {
+			s.play(stack)
+			return nil
+		}
+		s.playerPool.StrokeStart(st)
+	}
+
+	s.playerPool.Update()
+
+	x, y, dragging := s.playerPool.Dragging()
+	s.deployZone.Highlight(x, y, dragging)
+
+	if template, x, y, dropped := s.playerPool.Dropped(); dropped {
+		s.deploy(template, x, y)
+		s.playerPool.ReleaseDrag()
+		s.deployZone.Highlight(0, 0, false)
 	}
 
 	return nil
 }
 
-func playerPassed() bool {
-	touches := inpututil.AppendJustPressedTouchIDs(nil)
-	return inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) ||
-		inpututil.IsKeyJustPressed(ebiten.KeySpace) ||
-		len(touches) > 0
+func (s *BattleState) deploy(template game.MonsterTemplate, x, y int) {
+	column, onSquare := s.deployZone.ColumnAt(x, y)
+	if !onSquare {
+		return
+	}
+	if err := s.game.PlayerDeployMonster(template, column); err != nil {
+		debug.Printf("can't deploy %s on column %d: %v", template.Name, column, err)
+		return
+	}
+	s.playerTeam.Sync()
+}
+
+func (s *BattleState) play(stack *states.StateStack) {
+	s.playerPool.ReleaseDrag()
+	s.deployZone.Highlight(0, 0, false)
+	s.game.EndPlayerAction()
+	stack.Push(newTurnState(s.game, s.playerTeam, s.enemyTeam))
 }
 
 func (s *BattleState) Draw(screen *ebiten.Image) {
 	s.ebitenBattleGround.Draw(screen)
 	DrawGameOverLine(screen)
 	s.deployZone.Draw(screen)
+	s.playButton.Draw(screen)
 	s.playerTeam.Draw(screen)
 	s.enemyTeam.Draw(screen)
+	s.playerPool.Draw(screen)
 	ebitenutil.DebugPrint(screen, fmt.Sprintf("TPS: %0.2f\nbuild: %s", ebiten.ActualTPS(), constants.BuildStamp))
 	s.drawLevelNumber(screen)
 }
@@ -81,12 +115,8 @@ func (s *BattleState) Draw(screen *ebiten.Image) {
 func (s *BattleState) drawLevelNumber(screen *ebiten.Image) {
 	const scale = 1.5
 	label := fmt.Sprintf("LEVEL %d", s.game.GetLeveL())
-	textWidth := float64(text.BoundString(basicfont.Face7x13, label).Dx()) * scale
-
-	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Scale(scale, scale)
-	op.GeoM.Translate((constants.ScreenWidth-textWidth)/2, constants.ScreenHeight-25)
-	text.DrawWithOptions(screen, label, basicfont.Face7x13, op)
+	area := image.Rect(0, constants.ScreenHeight-40, constants.ScreenWidth, constants.ScreenHeight-10)
+	gui_helpers.DrawTextCentered(screen, label, basicfont.Face7x13, scale, area, color.White)
 }
 
 func DrawGameOverLine(screen *ebiten.Image) {

@@ -2,7 +2,7 @@ package ebiten_monster
 
 import (
 	"canon-tower-defense/ebiten/ebiten_sound"
-		"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2"
 )
 
 const DyingFadeOutSpeed = 0.02

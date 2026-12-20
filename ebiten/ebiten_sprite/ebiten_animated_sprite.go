@@ -102,6 +102,10 @@ func (e *EbitenAnimatedSprite) Position() ScreenCoordinate {
 	return *e.position
 }
 
+func (e *EbitenAnimatedSprite) SetPosition(c ScreenCoordinate) {
+	*e.position = c
+}
+
 func (e *EbitenAnimatedSprite) topLeftCorner() (float64, float64) {
 	posX := e.position.X - e.width/2
 	posY := e.position.Y - e.height/2

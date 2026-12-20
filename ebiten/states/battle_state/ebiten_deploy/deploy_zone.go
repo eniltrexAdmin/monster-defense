@@ -5,6 +5,7 @@ import (
 	"canon-tower-defense/ebiten/ebiten_sprite"
 	"canon-tower-defense/game"
 	"github.com/hajimehoshi/ebiten/v2"
+	"image"
 )
 
 // DeployYPlacement is where the canons used to be: the row right below the battleground.
@@ -33,5 +34,34 @@ func NewDeployZone(bg *game.Battleground) DeployZone {
 func (dz *DeployZone) Draw(screen *ebiten.Image) {
 	for _, area := range dz.areas {
 		area.draw(screen)
+	}
+}
+
+const (
+	draggingStrokeWidth float32 = 3
+	hoveredStrokeWidth  float32 = 5
+)
+
+// ColumnAt returns the column of the square under the point, if any.
+func (dz *DeployZone) ColumnAt(x, y int) (game.BattleGroundColumn, bool) {
+	for column, area := range dz.areas {
+		if image.Pt(x, y).In(area.GetRectangle()) {
+			return game.BattleGroundColumn(column), true
+		}
+	}
+	return 0, false
+}
+
+// Highlight shows the squares thicker while dragging, and the hovered one the most.
+func (dz *DeployZone) Highlight(x, y int, dragging bool) {
+	for _, area := range dz.areas {
+		switch {
+		case !dragging:
+			area.strokeWidth = idleStrokeWidth
+		case image.Pt(x, y).In(area.GetRectangle()):
+			area.strokeWidth = hoveredStrokeWidth
+		default:
+			area.strokeWidth = draggingStrokeWidth
+		}
 	}
 }

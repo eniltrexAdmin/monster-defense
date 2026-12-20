@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8"/>
+        <title>Just the Canon Defense Game</title>
+        <script src="wasm_exec.js"></script>
+        <script>
+            window.onload = () => {
+                const go = new Go();
+                // no-cache: always ask the server if the game changed (cheap "not modified" answer when it didn't),
+                // so a normal reload is enough to get a new version, also on Safari.
+                WebAssembly.instantiateStreaming(fetch("canon-defense.wasm", {cache: "no-cache"}), go.importObject).then(result => {
+                    go.run(result.instance);
+                });
+            }
+
+        </script>
+    </head>
+</html>

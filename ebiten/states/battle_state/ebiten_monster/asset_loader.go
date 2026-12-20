@@ -25,7 +25,12 @@ func LoadMonsterSounds(m *game.Monster) EbitenMonsterSoundEffects {
 }
 
 func LoadMonsterImages(m *game.Monster) EbitenMonsterAnimationsSprites {
-	switch m.Name {
+	return LoadMonsterImagesByName(m.Name)
+}
+
+// LoadMonsterImagesByName is used where there's only a template (e.g. the player pool).
+func LoadMonsterImagesByName(name string) EbitenMonsterAnimationsSprites {
+	switch name {
 	case data.BeholderMonster:
 		return BeholderImages()
 	case data.LizardFolk:
@@ -59,7 +64,7 @@ func LoadMonsterImages(m *game.Monster) EbitenMonsterAnimationsSprites {
 	case data.AncientDragon:
 		return AncientDragonImages()
 	default:
-		panic(fmt.Sprintf("No images for monster: %s", m.Name))
+		panic(fmt.Sprintf("No images for monster: %s", name))
 	}
 }
 
