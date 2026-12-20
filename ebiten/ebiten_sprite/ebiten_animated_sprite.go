@@ -42,8 +42,18 @@ type EbitenAnimatedSprite struct {
 	currentFrame   float64
 	totalFrames    int
 	animationSpeed float64
+	completedLoops int
+	directionRow   int
 	debugColor     color.Color
 }
+
+// Sprite sheet rows, each one is the monster facing a direction.
+const (
+	FacingDown  = 0
+	FacingLeft  = 1
+	FacingRight = 2
+	FacingUp    = 3
+)
 
 func NewFromCentralPoint(
 	centralX, centralY float64,
@@ -127,6 +137,7 @@ func (e *EbitenAnimatedSprite) Update() {
 	e.currentFrame += e.animationSpeed
 	if e.currentFrame >= float64(e.totalFrames) {
 		e.currentFrame = 0
+		e.completedLoops++
 	}
 }
 
@@ -145,10 +156,25 @@ func (e *EbitenAnimatedSprite) DrawWithFade(screen *ebiten.Image, alfa float32) 
 	screen.DrawImage(e.Image.SubImage(e.getCurrentSubImage()).(*ebiten.Image), &op)
 }
 
+// SetDirectionRow picks the row of the sprite sheet (see FacingDown, FacingUp...).
+// Sheets that don't have that row fall back to the first one.
+func (e *EbitenAnimatedSprite) SetDirectionRow(row int) {
+	if row < 0 || (row+1)*e.subImageHeight > e.Image.Bounds().Dy() {
+		row = 0
+	}
+	e.directionRow = row
+}
+
+// CompletedLoops is how many times the animation has been played completely.
+func (e *EbitenAnimatedSprite) CompletedLoops() int {
+	return e.completedLoops
+}
+
 func (e *EbitenAnimatedSprite) getCurrentSubImage() image.Rectangle {
 	i := int(math.Floor(e.currentFrame))
 	initialX := i * e.subImageWidth
-	return image.Rect(initialX, 0, initialX+e.subImageWidth, e.subImageHeight)
+	initialY := e.directionRow * e.subImageHeight
+	return image.Rect(initialX, initialY, initialX+e.subImageWidth, initialY+e.subImageHeight)
 }
 
 func (e *EbitenAnimatedSprite) DrawDebug(screen *ebiten.Image) {
