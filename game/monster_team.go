@@ -43,10 +43,12 @@ func NewPlayerTeam(bg *Battleground) MonsterTeam {
 }
 
 // AddMonster puts a new monster of this team on the battleground.
-// It fails if the cell is already taken by any monster.
+// It fails if the position is out of the board or already taken by any monster.
 func (mt *MonsterTeam) AddMonster(indexRow, indexColumn int, m MonsterTemplate) error {
 	p := Position{Row: BattleGroundRow(indexRow), Column: BattleGroundColumn(indexColumn)}
-	mt.Battleground.checkIndexPosition(p.Row, p.Column)
+	if err := mt.Battleground.checkDeployPosition(mt.Side, p); err != nil {
+		return err
+	}
 	monster := newMonster(mt.Side, m)
 	if err := mt.Battleground.place(monster, p); err != nil {
 		return err

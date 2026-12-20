@@ -23,6 +23,7 @@ type CanonTDGame struct {
 	level        int
 	Battleground *Battleground
 	EnemyTeam    MonsterTeam
+	PlayerPool   PlayerPool
 	PlayerTeam   MonsterTeam
 	Turns        []UserActions
 	turn         Turn
@@ -34,16 +35,17 @@ const TotalLevels int = 20
 // LevelGenerator builds the battleground and the enemy team for a level.
 // The enemy team must point to the returned battleground.
 type LevelGenerator interface {
-	Generate(level int) (*Battleground, MonsterTeam)
+	Generate(level int) (*Battleground, MonsterTeam, PlayerPool)
 }
 
 func Start(lg LevelGenerator, level int) CanonTDGame {
-	bg, enemies := lg.Generate(level)
+	bg, enemies, pool := lg.Generate(level)
 
 	return CanonTDGame{
 		level:        level,
 		Battleground: bg,
 		EnemyTeam:    enemies,
+		PlayerPool:   pool,
 		PlayerTeam:   NewPlayerTeam(bg),
 		phase:        PlayerActionPhase,
 	}
@@ -75,8 +77,22 @@ func (g *CanonTDGame) checkPhase(expected Phase) {
 	}
 }
 
-// EndPlayerAction finishes the player's action (for now the player can only pass).
-// TODO: placing a monster from the pool will be the player's action, and it will end it.
+// PlayerDeployMonster takes a monster from the pool and places it on the player's base row,
+// in the given column. It fails, and the pool keeps the monster, if none is left
+// or the square is taken. The player can deploy several monsters before EndPlayerAction.
+func (g *CanonTDGame) PlayerDeployMonster(template MonsterTemplate, c BattleGroundColumn) error {
+	g.checkPhase(PlayerActionPhase)
+	if err := g.PlayerPool.checkAvailable(template.Name); err != nil {
+		return err
+	}
+	if err := g.PlayerTeam.AddMonster(int(PlayerBaseRow), int(c), template); err != nil {
+		return err
+	}
+	g.PlayerPool.take(template.Name)
+	return nil
+}
+
+// EndPlayerAction finishes the player's action: the turn plays out (the play button).
 func (g *CanonTDGame) EndPlayerAction() {
 	g.checkPhase(PlayerActionPhase)
 	g.phase = PlayerMovePhase

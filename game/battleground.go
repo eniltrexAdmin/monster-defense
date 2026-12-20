@@ -78,13 +78,23 @@ func (bg *Battleground) remove(m *Monster) {
 	}
 }
 
-func (bg Battleground) checkIndexPosition(row BattleGroundRow, column BattleGroundColumn) {
-	if row >= bg.Rows || row < 0 {
-		panic("Row index out of bounds")
+// PlayerBaseRow is the row right below the board, where the player deploys monsters
+// (the squares where the canons used to be). An enemy that reaches it wins the game.
+const PlayerBaseRow BattleGroundRow = -1
+
+// checkDeployPosition: monsters are deployed inside the board, and the player team
+// can also deploy on its base row.
+func (bg *Battleground) checkDeployPosition(side Side, p Position) error {
+	if p.Column >= bg.Columns || p.Column < 0 {
+		return fmt.Errorf("column %d out of bounds", p.Column)
 	}
-	if column >= bg.Columns || column < 0 {
-		panic("Column index out of bounds")
+	if side == PlayerSide && p.Row == PlayerBaseRow {
+		return nil
 	}
+	if p.Row >= bg.Rows || p.Row < 0 {
+		return fmt.Errorf("row %d out of bounds", p.Row)
+	}
+	return nil
 }
 
 func (bg Battleground) toVisibleRow(gameRow BattleGroundRow) BattleGroundRow {
