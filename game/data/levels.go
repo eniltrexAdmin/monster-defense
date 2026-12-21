@@ -46,6 +46,7 @@ func Level3() (*game.Battleground, game.MonsterTeam, game.PlayerPool) {
 	enemies.MustAddMonster(visibleRows+5, columns/2, SlimeTemplate())
 	enemies.MustAddMonster(visibleRows+6, columns/2, SlimeTemplate())
 	enemies.MustAddMonster(visibleRows+7, columns/2, SlimeTemplate())
+	enemies.MustAddMonster(visibleRows+8, columns/2, DjinnTemplate())
 
 	pool := game.NewPlayerPool()
 	pool.AddMonsters(SlimeTemplate(), 4)
