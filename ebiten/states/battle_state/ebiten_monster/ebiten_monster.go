@@ -38,6 +38,7 @@ type EbitenMonster struct {
 	animationsSprites EbitenMonsterAnimationsSprites
 	soundEffects      EbitenMonsterSoundEffects
 	lifeLine          *LifeLine
+	damageText        *DamageText // nil when there's nothing to show
 }
 
 func NewEbitenMonster(monster *game.Monster, layout BoardLayout) *EbitenMonster {
@@ -79,11 +80,20 @@ func (e *EbitenMonster) setState(state EbitenMonsterState) {
 
 func (e *EbitenMonster) Draw(screen *ebiten.Image) {
 	e.state.draw(screen)
+	if e.damageText != nil {
+		e.damageText.Draw(screen)
+	}
 }
 
 func (e *EbitenMonster) Update() {
 	e.state.update()
 	e.lifeLine.Update(e.sprite.GetRectangle())
+	if e.damageText != nil {
+		e.damageText.Update()
+		if e.damageText.Done() {
+			e.damageText = nil
+		}
+	}
 }
 
 // MoveToBoardPosition walks the sprite to where the domain monster is now (after the team moved).
@@ -103,8 +113,9 @@ func (e *EbitenMonster) Attack() {
 	e.setState(NewMonsterAttackState(e))
 }
 
-// Hit plays the hit animation once and updates the life line; then idles or dies.
-func (e *EbitenMonster) Hit() {
+// Hit plays the hit animation once, updates the life line and shows the damage taken; then idles or dies.
+func (e *EbitenMonster) Hit(damage game.HP) {
+	e.damageText = NewDamageText(damage, e.sprite.GetRectangle())
 	e.setState(NewMonsterHitState(e))
 }
 

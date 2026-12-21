@@ -57,15 +57,45 @@ func (mt *MonsterTeam) AddMonster(indexRow, indexColumn int, m MonsterTemplate) 
 	return nil
 }
 
+// MustAddMonster puts a new monster of this team on the battleground.
+// It panics if the position is out of the board or already taken by any monster.
+func (mt *MonsterTeam) MustAddMonster(indexRow, indexColumn int, m MonsterTemplate) {
+	p := Position{Row: BattleGroundRow(indexRow), Column: BattleGroundColumn(indexColumn)}
+	if err := mt.Battleground.checkDeployPosition(mt.Side, p); err != nil {
+		panic(err)
+	}
+	monster := newMonster(mt.Side, m)
+	if err := mt.Battleground.place(monster, p); err != nil {
+		panic(err)
+	}
+	mt.Monsters = append(mt.Monsters, monster)
+}
+
 // charge moves every living monster of the team. A monster can't move into a cell
 // taken by any monster (team mate or opponent): the battleground knows.
 // The monsters in front move first, so the ones behind can follow if the front one advanced.
+// A player monster that walks past the last visible row leaves the battle: it's removed
+// from the battleground and from the team.
 func (mt *MonsterTeam) charge() {
 	for _, monster := range mt.frontFirst() {
 		if !monster.IsAlive() {
 			continue
 		}
 		monster.Move(mt.Battleground)
+		if mt.Side == PlayerSide && monster.CurrentRow >= mt.Battleground.VisibleRows {
+			mt.leave(monster)
+		}
+	}
+}
+
+// leave takes the monster out of the battleground and out of the team.
+func (mt *MonsterTeam) leave(m *Monster) {
+	mt.Battleground.remove(m)
+	for i, teamMate := range mt.Monsters {
+		if teamMate == m {
+			mt.Monsters = append(mt.Monsters[:i], mt.Monsters[i+1:]...)
+			return
+		}
 	}
 }
 

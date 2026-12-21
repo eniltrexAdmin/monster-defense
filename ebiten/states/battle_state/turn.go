@@ -52,7 +52,7 @@ func playAttacks(attacks []game.MonsterAttacked, attackers, targets *ebiten_mons
 			attacker.Attack()
 		}
 		if target := targets.Find(a.Target); target != nil {
-			target.Hit()
+			target.Hit(a.Damage)
 		}
 	}
 }

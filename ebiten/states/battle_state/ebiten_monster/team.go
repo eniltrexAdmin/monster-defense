@@ -51,6 +51,25 @@ func (emt *EbitenMonsterTeam) Update() {
 	for _, m := range emt.monsters {
 		m.Update()
 	}
+	emt.removeLeft()
+}
+
+// removeLeft drops the sprites of monsters that left the team (e.g. a player monster that
+// walked past the visible board), once they finished walking off the screen.
+func (emt *EbitenMonsterTeam) removeLeft() {
+	inTeam := make(map[*game.Monster]bool, len(emt.team.Monsters))
+	for _, m := range emt.team.Monsters {
+		inTeam[m] = true
+	}
+	kept := emt.monsters[:0]
+	for _, em := range emt.monsters {
+		if !inTeam[em.monster] && !em.IsBusy() {
+			delete(emt.byMonster, em.monster)
+			continue
+		}
+		kept = append(kept, em)
+	}
+	emt.monsters = kept
 }
 
 // MoveToBoardPositions animates every monster to its new domain position.

@@ -30,7 +30,7 @@ type CanonTDGame struct {
 	phase        Phase
 }
 
-const TotalLevels int = 20
+const TotalLevels int = 3
 
 // LevelGenerator builds the battleground and the enemy team for a level.
 // The enemy team must point to the returned battleground.
