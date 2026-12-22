@@ -1,95 +1,63 @@
 package level_selection
 
 import (
+	"canon-tower-defense/ebiten/assets"
 	"canon-tower-defense/ebiten/ebiten_sound"
+	"canon-tower-defense/ebiten/ebiten_sprite"
+	"canon-tower-defense/ebiten/gui_helpers"
 	"fmt"
 	"image/color"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/text"
-	"github.com/hajimehoshi/ebiten/v2/vector"
 	"golang.org/x/image/font/basicfont"
 )
 
-const levelHeight float64 = 50
-const levelHeightPadding float64 = 20
+// The button images are 96x32: scaled x2 they are 192x64.
+const levelButtonScale float64 = 2
+const levelHeightPadding float64 = 10
+const levelTextScale float64 = 1.5
 
 type Level struct {
 	LevelNumber int
-	PosX        float64
-	PosY        float64
-	width       float64
-	height      float64
-	color       color.Color
-	strokeWidth float32
+	sprite      ebiten_sprite.EbitenSprite
+	images      assets.ButtonImages
 	enabled     bool
 	hover       bool
 	completed   bool
 }
 
-func NewLevelSet(completedLevels []bool) []*Level {
+func NewLevelSet(completedLevels []bool, images assets.ButtonImages) []*Level {
 	var levels []*Level
 	for levelNumber, completed := range completedLevels {
-		levels = append(levels, NewEbitenLevel(levelNumber+1, completed))
+		levels = append(levels, NewEbitenLevel(levelNumber+1, completed, images))
 	}
 	return levels
 }
 
-func NewEbitenLevel(levelNumber int, completed bool) *Level {
-	c := completedColor
-	if !completed {
-		c = enabledColor
-	}
-	column := 1
-	if levelNumber > 10 {
-		column = 2
-	}
+func NewEbitenLevel(levelNumber int, completed bool, images assets.ButtonImages) *Level {
+	width := float64(images.Normal.Bounds().Dx()) * levelButtonScale
+	height := float64(images.Normal.Bounds().Dy()) * levelButtonScale
+
+	// 10 levels per column.
 	var posX float64 = 20
-	posY := 10 + float64(levelNumber-1)*(levelHeight+levelHeightPadding)
-	if column > 1 {
+	row := levelNumber - 1
+	if levelNumber > 10 {
 		posX = 240
-		posY = 10 + float64(levelNumber-11)*(levelHeight+levelHeightPadding)
+		row = levelNumber - 11
 	}
+	posY := 10 + float64(row)*(height+levelHeightPadding)
 
 	return &Level{
 		LevelNumber: levelNumber,
-		PosX:        posX,
-		PosY:        posY,
-		width:       200,
-		height:      levelHeight,
-		color:       c,
-		strokeWidth: 3,
+		sprite:      ebiten_sprite.NewEbitenSprite(posX, posY, width, height, images.Normal, levelButtonScale),
+		images:      images,
 		enabled:     true, // leaving enabled maybe for the future...yeah I know yagni.
-		hover:       false,
 		completed:   completed,
 	}
 }
 
-var enabledColor = color.RGBA{
-	R: uint8(255),
-	G: uint8(255),
-	B: uint8(255),
-	A: 0,
-}
-
-var disabledColor = color.RGBA{
-	R: uint8(100),
-	G: uint8(100),
-	B: uint8(100),
-	A: 0,
-}
-
-var completedColor = color.RGBA{
-	R: uint8(0),
-	G: uint8(255),
-	B: uint8(0),
-	A: 0,
-}
-
-func (l *Level) InBounds(xInt, yInt int) bool {
-	x := float64(xInt)
-	y := float64(yInt)
-	return x >= l.PosX && x <= l.PosX+l.width && y >= l.PosY && y <= l.PosY+l.height
+func (l *Level) InBounds(x, y int) bool {
+	return l.sprite.InBounds(x, y)
 }
 
 func (l *Level) Update(x, y int) {
@@ -97,42 +65,28 @@ func (l *Level) Update(x, y int) {
 		return
 	}
 
-	if l.InBounds(x, y) && !l.hover {
+	inBounds := l.InBounds(x, y)
+	if inBounds && !l.hover {
 		ebiten_sound.Play(ebiten_sound.HoverLevel)
 	}
+	l.hover = inBounds
+	l.sprite.Image = l.currentImage()
+}
 
-	if l.InBounds(x, y) {
-		l.hover = true
-		l.strokeWidth = 15
-	} else {
-		l.hover = false
-		l.strokeWidth = 3
+// currentImage: hovering shows "selected", a completed level shows "pressed", otherwise "normal".
+func (l *Level) currentImage() *ebiten.Image {
+	switch {
+	case l.hover:
+		return l.images.Selected
+	case l.completed:
+		return l.images.Pressed
+	default:
+		return l.images.Normal
 	}
 }
 
 func (l *Level) Draw(screen *ebiten.Image) {
-	vector.StrokeRect(screen,
-		float32(l.PosX),
-		float32(l.PosY),
-		float32(l.width),
-		float32(l.height),
-		l.strokeWidth,
-		l.color,
-		false,
-	)
-	l.DrawText(screen)
-}
-
-func (l *Level) DrawText(screen *ebiten.Image) {
-	basicFont := basicfont.Face7x13
-
-	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Scale(1.5, 1.5)
-	op.GeoM.Translate(l.PosX+60, l.PosY+(levelHeight/2+10))
-
-	text.DrawWithOptions(screen,
-		fmt.Sprintf("LEVEL %d", l.LevelNumber),
-		basicFont,
-		op,
-	)
+	l.sprite.Draw(screen)
+	label := fmt.Sprintf("LEVEL %d", l.LevelNumber)
+	gui_helpers.DrawTextCentered(screen, label, basicfont.Face7x13, levelTextScale, l.sprite.GetRectangle(), color.White)
 }

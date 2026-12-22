@@ -104,7 +104,7 @@ func (s *BattleState) play(stack *states.StateStack) {
 	s.playerPool.ReleaseDrag()
 	s.deployZone.Highlight(0, 0, false)
 	s.game.EndPlayerAction()
-	stack.Push(newTurnState(s.game, s.playerTeam, s.enemyTeam))
+	stack.Push(newTurnState(s.game, s.sess, s.playerTeam, s.enemyTeam))
 }
 
 func (s *BattleState) Draw(screen *ebiten.Image) {

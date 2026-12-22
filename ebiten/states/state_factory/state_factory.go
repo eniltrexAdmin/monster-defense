@@ -45,5 +45,5 @@ func (sgs CanonTowerDefenseStaticStateFactory) battleState(level int) states.Sta
 }
 
 func (sgs CanonTowerDefenseStaticStateFactory) levelSelection() states.State {
-	return level_selection.NewLevelSelection(sgs.sessPointer, sgs.images.Buildings, sgs.images.Money)
+	return level_selection.NewLevelSelection(sgs.sessPointer, sgs.images.Buildings, sgs.images.Money, sgs.images.Button)
 }

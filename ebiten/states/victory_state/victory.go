@@ -6,6 +6,7 @@ import (
 	"canon-tower-defense/ebiten/states"
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_monster"
 	"canon-tower-defense/game"
+	"canon-tower-defense/game/session"
 	"fmt"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -19,8 +20,13 @@ type VictoryState struct {
 	ebitenMonsterTeam *ebiten_monster.EbitenMonsterTeam
 }
 
-func NewVictoryState(ebitenMonsterTeam *ebiten_monster.EbitenMonsterTeam, completedLevel int, moneyEarned game.Money) *VictoryState {
-	constants.GlobalContext.Session.CompleteLevel(completedLevel-1, moneyEarned)
+func NewVictoryState(
+	sesPointer *session.Session,
+	ebitenMonsterTeam *ebiten_monster.EbitenMonsterTeam,
+	completedLevel int,
+	moneyEarned game.Money,
+	) *VictoryState {
+	sesPointer.CompleteLevel(completedLevel-1, moneyEarned)
 	ebiten_sound.Play(ebiten_sound.Victory)
 	return &VictoryState{
 		ebitenMonsterTeam: ebitenMonsterTeam,

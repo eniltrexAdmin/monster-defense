@@ -6,6 +6,7 @@ import (
 	"canon-tower-defense/ebiten/states/game_over_state"
 	"canon-tower-defense/ebiten/states/victory_state"
 	"canon-tower-defense/game"
+	"canon-tower-defense/game/session"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
@@ -15,15 +16,17 @@ import (
 // Each phase changes the domain and starts the animations; the next one waits until they finish.
 type TurnState struct {
 	game       *game.CanonTDGame
+	sesPointer *session.Session
 	playerTeam *ebiten_monster.EbitenMonsterTeam
 	enemyTeam  *ebiten_monster.EbitenMonsterTeam
 	phases     []func()
 	next       int
 }
 
-func newTurnState(g *game.CanonTDGame, playerTeam, enemyTeam *ebiten_monster.EbitenMonsterTeam) *TurnState {
+func newTurnState(g *game.CanonTDGame, ses *session.Session, playerTeam, enemyTeam *ebiten_monster.EbitenMonsterTeam) *TurnState {
 	s := &TurnState{
 		game:       g,
+		sesPointer: ses,
 		playerTeam: playerTeam,
 		enemyTeam:  enemyTeam,
 	}
@@ -72,7 +75,7 @@ func (s *TurnState) Update(stack *states.StateStack, keys []ebiten.Key) error {
 
 	// TODO that should follow the factory actually.
 	if s.game.EnemiesDefeated() {
-		stack.Switch(victory_state.NewVictoryState(s.enemyTeam, s.game.GetLeveL(), s.game.MoneyEarned))
+		stack.Switch(victory_state.NewVictoryState(s.sesPointer, s.enemyTeam, s.game.GetLeveL(), s.game.MoneyEarned))
 		return nil
 	}
 	if s.game.EnemyReachedBase() {

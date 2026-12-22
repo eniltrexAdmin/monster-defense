@@ -13,6 +13,15 @@ var Buildings []byte
 //go:embed money.png
 var money []byte
 
+//go:embed "ui/button_normal.png"
+var buttonNormal []byte
+
+//go:embed "ui/button_pressed.png"
+var buttonPressed []byte
+
+//go:embed "ui/button_selected.png"
+var buttonSelected []byte
+
 //go:embed canon_deck/regular_canon.png
 var RegularCanon []byte
 

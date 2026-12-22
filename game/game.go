@@ -115,7 +115,7 @@ func (g *CanonTDGame) PlayerTeamAttacks() []MonsterAttacked {
 func (g *CanonTDGame) collectRewards(attacks []MonsterAttacked) {
 	for _, a := range attacks {
 		if a.Killed {
-			g.MoneyEarned += a.Target.Reward
+			g.MoneyEarned += a.Target.MoneyReward
 		}
 	}
 }

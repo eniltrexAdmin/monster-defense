@@ -1,6 +1,7 @@
 package level_selection
 
 import (
+	"canon-tower-defense/ebiten/assets"
 	"canon-tower-defense/ebiten/constants"
 	"canon-tower-defense/ebiten/ebiten_sound"
 	"canon-tower-defense/ebiten/ebiten_sprite"
@@ -21,12 +22,14 @@ type LevelSelection struct {
 	mc         shared.MoneyCounter
 }
 
-func NewLevelSelection(sesPointer *session.Session, buildings *ebiten.Image, moneyImage *ebiten.Image) LevelSelection {
-	pl := constants.GlobalContext.Session
-
+func NewLevelSelection(
+	sesPointer *session.Session,
+	buildings *ebiten.Image,
+	moneyImage *ebiten.Image,
+	buttonImages assets.ButtonImages) LevelSelection {
 	state := LevelSelection{
 		sesPointer: sesPointer,
-		levels:     NewLevelSet(pl.CompletedLevels),
+		levels:     NewLevelSet(sesPointer.CompletedLevels, buttonImages),
 		shop:       newShopSprite(buildings),
 		mc:         shared.NewMoneyCounter(moneyImage),
 	}
@@ -94,7 +97,7 @@ func newShopSprite(buildings *ebiten.Image) ebiten_sprite.EbitenSprite {
 
 	width := float64(shopRect.Dx()) * shopScale
 	height := float64(shopRect.Dy()) * shopScale
-	x := float64(constants.ScreenWidth) - width - shopMargin
+	x := shopMargin
 	y := float64(constants.ScreenHeight) - height - shopMargin
 
 	return ebiten_sprite.NewEbitenSprite(x, y, width, height, shopImage, shopScale)
