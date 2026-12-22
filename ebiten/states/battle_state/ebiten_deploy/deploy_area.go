@@ -1,49 +1,41 @@
 package ebiten_deploy
 
 import (
-	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/vector"
+	"canon-tower-defense/ebiten/assets"
+	"canon-tower-defense/ebiten/ebiten_sprite"
 	"image"
-	"image/color"
-)
 
-const idleStrokeWidth float32 = 2
+	"github.com/hajimehoshi/ebiten/v2"
+)
 
 // deployArea is one square at the bottom where the player will place a monster.
 type deployArea struct {
-	PosX        float64
-	PosY        float64
-	width       float64
-	height      float64
-	color       color.Color
-	strokeWidth float32
+	sprite      ebiten_sprite.EbitenSprite
+	normal      *ebiten.Image
+	highlighted *ebiten.Image
 }
 
-func newDeployAreaFromCentralPoint(posX, posY, width, height float64, color color.Color) deployArea {
+func newDeployArea(centerX, centerY float64, normal, highlighted *ebiten.Image) deployArea {
+	width := float64(normal.Bounds().Dx()) * assets.BuildingsScale
 	return deployArea{
-		PosX:        posX - width/2,
-		PosY:        posY - height/2,
-		width:       width,
-		height:      height,
-		color:       color,
-		strokeWidth: idleStrokeWidth,
+		sprite:      ebiten_sprite.NewFromCentralPointScaleImage(centerX, centerY, normal, width),
+		normal:      normal,
+		highlighted: highlighted,
 	}
 }
 
 func (d *deployArea) GetRectangle() image.Rectangle {
-	x := int(d.PosX)
-	y := int(d.PosY)
-	return image.Rect(x, y, x+int(d.width), y+int(d.height))
+	return d.sprite.GetRectangle()
+}
+
+func (d *deployArea) setHighlighted(highlighted bool) {
+	if highlighted {
+		d.sprite.Image = d.highlighted
+	} else {
+		d.sprite.Image = d.normal
+	}
 }
 
 func (d *deployArea) draw(screen *ebiten.Image) {
-	vector.StrokeRect(screen,
-		float32(d.PosX),
-		float32(d.PosY),
-		float32(d.width),
-		float32(d.height),
-		d.strokeWidth,
-		d.color,
-		false,
-	)
+	d.sprite.Draw(screen)
 }

@@ -1,46 +1,98 @@
 package ebiten_deploy
 
 import (
+	"canon-tower-defense/ebiten/assets"
 	"canon-tower-defense/ebiten/constants"
-	"canon-tower-defense/ebiten/ebiten_sprite"
+	"canon-tower-defense/ebiten/states/battle_state/ebiten_background"
 	"canon-tower-defense/game"
-	"github.com/hajimehoshi/ebiten/v2"
 	"image"
+
+	"github.com/hajimehoshi/ebiten/v2"
 )
 
 // DeployYPlacement is where the canons used to be: the row right below the battleground.
 const DeployYPlacement float64 = 550
 
-// DeployZone is the row of squares (one per column) where the player will place monsters.
-// For now it only draws them: deploying comes with the player action.
+var (
+	wallLeftRect   = image.Rect(38, 1060, 48, 1072)
+	wallMiddleRect = image.Rect(48, 1060, 58, 1072)
+	wallRightRect  = image.Rect(110, 1060, 122, 1072)
+
+	leftWallRect  = image.Rect(38, 1072, 48, 1084)
+	rightWallRect = image.Rect(110, 1072, 122, 1084)
+)
+
+var (
+	// Placeholders: adjust to the real squares in buildings.png. Both must be the same size.
+	deployAreaRect            = image.Rect(130, 1210, 160, 1250)
+	deployAreaHighlightedRect = image.Rect(520, 1220, 550, 1250)
+)
+
 type DeployZone struct {
+	wall  *ebiten.Image
 	areas []*deployArea
 }
 
-func NewDeployZone(bg *game.Battleground) DeployZone {
+func NewDeployZone(bg *game.Battleground, buildings *ebiten.Image) DeployZone {
+	normal := buildings.SubImage(deployAreaRect).(*ebiten.Image)
+	highlighted := buildings.SubImage(deployAreaHighlightedRect).(*ebiten.Image)
+
 	columns := int(bg.Columns)
-	availableWidth := float64(constants.ScreenWidth / columns)
-	color := ebiten_sprite.RandomColor()
+	columnWidth := float64(constants.ScreenWidth) / float64(columns)
 
 	areas := make([]*deployArea, 0, columns)
 	for column := 0; column < columns; column++ {
-		centerX := availableWidth*float64(column) + availableWidth/2
-		da := newDeployAreaFromCentralPoint(centerX, DeployYPlacement, availableWidth-20, 60, color)
+		centerX := columnWidth*float64(column) + columnWidth/2
+		da := newDeployArea(centerX, DeployYPlacement, normal, highlighted)
 		areas = append(areas, &da)
 	}
-	return DeployZone{areas: areas}
+	return DeployZone{wall: newWall(buildings), areas: areas}
+}
+
+func newWall(buildings *ebiten.Image) *ebiten.Image {
+	left := buildings.SubImage(wallLeftRect).(*ebiten.Image)
+	middle := buildings.SubImage(wallMiddleRect).(*ebiten.Image)
+	right := buildings.SubImage(wallRightRect).(*ebiten.Image)
+	leftSide := buildings.SubImage(leftWallRect).(*ebiten.Image)
+	rightSide := buildings.SubImage(rightWallRect).(*ebiten.Image)
+
+	height := constants.ScreenHeight - int(ebiten_background.BattleGroundHeight)
+	wall := ebiten.NewImage(constants.ScreenWidth, height)
+
+	middleWidth := float64(wallMiddleRect.Dx()) * assets.BuildingsScale
+	for x := 0.0; x < constants.ScreenWidth; x += middleWidth {
+		drawWallPiece(wall, middle, x, 0)
+	}
+	drawWallPiece(wall, left, 0, 0)
+	rightX := constants.ScreenWidth - float64(wallRightRect.Dx())*assets.BuildingsScale
+	drawWallPiece(wall, right, rightX, 0)
+
+	topHeight := float64(wallMiddleRect.Dy()) * assets.BuildingsScale
+	rightSideX := constants.ScreenWidth - float64(rightWallRect.Dx())*assets.BuildingsScale
+	sideHeight := float64(leftWallRect.Dy()) * assets.BuildingsScale
+	for y := topHeight; y < float64(height); y += sideHeight {
+		drawWallPiece(wall, leftSide, 0, y)
+		drawWallPiece(wall, rightSide, rightSideX, y)
+	}
+
+	return wall
+}
+
+func drawWallPiece(dst, piece *ebiten.Image, x, y float64) {
+	op := &ebiten.DrawImageOptions{}
+	op.GeoM.Scale(assets.BuildingsScale, assets.BuildingsScale)
+	op.GeoM.Translate(x, y)
+	dst.DrawImage(piece, op)
 }
 
 func (dz *DeployZone) Draw(screen *ebiten.Image) {
+	op := &ebiten.DrawImageOptions{}
+	op.GeoM.Translate(0, ebiten_background.BattleGroundHeight)
+	screen.DrawImage(dz.wall, op)
 	for _, area := range dz.areas {
 		area.draw(screen)
 	}
 }
-
-const (
-	draggingStrokeWidth float32 = 3
-	hoveredStrokeWidth  float32 = 5
-)
 
 // ColumnAt returns the column of the square under the point, if any.
 func (dz *DeployZone) ColumnAt(x, y int) (game.BattleGroundColumn, bool) {
@@ -52,16 +104,8 @@ func (dz *DeployZone) ColumnAt(x, y int) (game.BattleGroundColumn, bool) {
 	return 0, false
 }
 
-// Highlight shows the squares thicker while dragging, and the hovered one the most.
 func (dz *DeployZone) Highlight(x, y int, dragging bool) {
 	for _, area := range dz.areas {
-		switch {
-		case !dragging:
-			area.strokeWidth = idleStrokeWidth
-		case image.Pt(x, y).In(area.GetRectangle()):
-			area.strokeWidth = hoveredStrokeWidth
-		default:
-			area.strokeWidth = draggingStrokeWidth
-		}
+		area.setHighlighted(dragging && image.Pt(x, y).In(area.GetRectangle()))
 	}
 }

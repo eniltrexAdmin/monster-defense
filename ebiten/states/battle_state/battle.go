@@ -20,11 +20,8 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
-	"github.com/hajimehoshi/ebiten/v2/vector"
 	"golang.org/x/image/font/basicfont"
 )
-
-const GameOverLine float32 = 510
 
 type BattleState struct {
 	game               *game.CanonTDGame
@@ -38,7 +35,7 @@ type BattleState struct {
 	playerTeam         *ebiten_monster.EbitenMonsterTeam
 }
 
-func NewBattleState(sesPointer *session.Session, level int, moneyImage *ebiten.Image) *BattleState {
+func NewBattleState(sesPointer *session.Session, level int, moneyImage *ebiten.Image, buildings *ebiten.Image) *BattleState {
 	g := game.Start(data.HardcodedLevelGenerator{}, level, &sesPointer.PlayerMonsters)
 
 	layout := ebiten_monster.NewBoardLayout(g.Battleground)
@@ -47,8 +44,8 @@ func NewBattleState(sesPointer *session.Session, level int, moneyImage *ebiten.I
 		game:               &g,
 		sess:               sesPointer,
 		mc:                 shared.NewMoneyCounter(moneyImage),
-		ebitenBattleGround: ebiten_background.NewEbitenBattleGround(g.Battleground),
-		deployZone:         ebiten_deploy.NewDeployZone(g.Battleground),
+		ebitenBattleGround: ebiten_background.NewEbitenBattleGround(g.Battleground, buildings),
+		deployZone:         ebiten_deploy.NewDeployZone(g.Battleground, buildings),
 		playerPool:         ebiten_pool.NewEbitenPlayerPool(g.PlayerPool),
 		playButton:         ebiten_pool.NewPlayButton(),
 		enemyTeam:          ebiten_monster.NewEbitenMonsterTeam(&g.EnemyTeam, layout),
@@ -108,16 +105,16 @@ func (s *BattleState) play(stack *states.StateStack) {
 }
 
 func (s *BattleState) Draw(screen *ebiten.Image) {
+	ebitenutil.DebugPrint(screen, fmt.Sprintf("TPS: %0.2f\nbuild: %s", ebiten.ActualTPS(), constants.BuildStamp))
 	s.ebitenBattleGround.Draw(screen)
-	DrawGameOverLine(screen)
 	s.deployZone.Draw(screen)
 	s.playButton.Draw(screen)
 	s.playerTeam.Draw(screen)
 	s.enemyTeam.Draw(screen)
 	s.playerPool.Draw(screen)
-	ebitenutil.DebugPrint(screen, fmt.Sprintf("TPS: %0.2f\nbuild: %s", ebiten.ActualTPS(), constants.BuildStamp))
-	s.drawLevelNumber(screen)
 	s.mc.Draw(screen, s.sess.CurrentMoney+s.game.MoneyEarned)
+
+	s.drawLevelNumber(screen)
 }
 
 func (s *BattleState) drawLevelNumber(screen *ebiten.Image) {
@@ -125,12 +122,4 @@ func (s *BattleState) drawLevelNumber(screen *ebiten.Image) {
 	label := fmt.Sprintf("LEVEL %d", s.game.GetLeveL())
 	area := image.Rect(0, constants.ScreenHeight-40, constants.ScreenWidth, constants.ScreenHeight-10)
 	gui_helpers.DrawTextCentered(screen, label, basicfont.Face7x13, scale, area, color.White)
-}
-
-func DrawGameOverLine(screen *ebiten.Image) {
-	lineColor := color.RGBA{R: 255, A: 255} // Red color
-
-	vector.StrokeLine(screen, 0, GameOverLine,
-		constants.ScreenWidth, GameOverLine,
-		2, lineColor, false)
 }

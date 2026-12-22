@@ -8,6 +8,8 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
+const BuildingsScale float64 = 2
+
 type Images struct {
 	Buildings *ebiten.Image
 	Money     *ebiten.Image
