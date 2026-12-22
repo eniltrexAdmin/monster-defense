@@ -24,6 +24,8 @@ func SlimeTemplate() game.MonsterTemplate {
 		Name:         Slime,
 		HealthPoints: game.HP(1),
 		Attack:       game.Attack(1),
+		CostMoney:    1,
+		RewardMoney:  1,
 		Movement:     game.NewStraightMovement(1),
 	}
 }
@@ -60,6 +62,8 @@ func MedusaTemplate() game.MonsterTemplate {
 		Name:         Medusa,
 		HealthPoints: game.HP(6),
 		Attack:       game.Attack(3),
+		CostMoney:    6,
+		RewardMoney:  3,
 		Movement:     game.NewStraightMovement(1),
 	}
 }
@@ -87,6 +91,8 @@ func DjinnTemplate() game.MonsterTemplate {
 		Name:         Djinn,
 		HealthPoints: game.HP(20),
 		Attack:       game.Attack(8),
+		CostMoney:    20,
+		RewardMoney:  8,
 		Movement:     game.NewStraightMovement(1),
 	}
 }

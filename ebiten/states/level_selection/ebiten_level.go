@@ -3,11 +3,12 @@ package level_selection
 import (
 	"canon-tower-defense/ebiten/ebiten_sound"
 	"fmt"
+	"image/color"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/text"
 	"github.com/hajimehoshi/ebiten/v2/vector"
 	"golang.org/x/image/font/basicfont"
-	"image/color"
 )
 
 const levelHeight float64 = 50

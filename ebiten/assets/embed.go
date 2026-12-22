@@ -7,6 +7,12 @@ import (
 //go:embed logo.png
 var LogoPng []byte
 
+//go:embed buildings.png
+var Buildings []byte
+
+//go:embed money.png
+var money []byte
+
 //go:embed canon_deck/regular_canon.png
 var RegularCanon []byte
 

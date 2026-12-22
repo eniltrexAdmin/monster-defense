@@ -1,6 +1,7 @@
 package main
 
 import (
+	"canon-tower-defense/ebiten/assets"
 	"canon-tower-defense/ebiten/constants"
 	"canon-tower-defense/ebiten/ebiten_sound"
 	"canon-tower-defense/ebiten/states"
@@ -9,9 +10,10 @@ import (
 	"canon-tower-defense/game"
 	"canon-tower-defense/game/session"
 	"errors"
+	"log"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
-	"log"
 )
 
 type EbitenGame struct {
@@ -20,10 +22,10 @@ type EbitenGame struct {
 }
 
 func NewGame() EbitenGame {
-	constants.GlobalContext.Session = session.NewSession(game.TotalLevels)
+	sess := session.NewSession(game.TotalLevels)
 	ebiten_sound.Load()
 
-	factory := state_factory.CanonTowerDefenseStaticStateFactory{}
+	factory := state_factory.NewCanonTowerDefenseStaticStateFactory(&sess, assets.LoadImages())
 
 	stateStack := states.NewStateStack(factory)
 	levelSelection := factory.Create(states.LevelSelectionStateName, &stateStack)

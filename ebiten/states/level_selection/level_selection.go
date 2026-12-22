@@ -3,21 +3,32 @@ package level_selection
 import (
 	"canon-tower-defense/ebiten/constants"
 	"canon-tower-defense/ebiten/ebiten_sound"
+	"canon-tower-defense/ebiten/ebiten_sprite"
 	"canon-tower-defense/ebiten/states"
+	"canon-tower-defense/ebiten/states/shared"
+	"canon-tower-defense/game/session"
+	"image"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
 type LevelSelection struct {
-	levels   []*Level
-	touchIDs []ebiten.TouchID
+	sesPointer *session.Session
+	levels     []*Level
+	touchIDs   []ebiten.TouchID
+	shop       ebiten_sprite.EbitenSprite
+	mc         shared.MoneyCounter
 }
 
-func NewLevelSelection() LevelSelection {
+func NewLevelSelection(sesPointer *session.Session, buildings *ebiten.Image, moneyImage *ebiten.Image) LevelSelection {
 	pl := constants.GlobalContext.Session
 
 	state := LevelSelection{
-		levels: NewLevelSet(pl.CompletedLevels),
+		sesPointer: sesPointer,
+		levels:     NewLevelSet(pl.CompletedLevels),
+		shop:       newShopSprite(buildings),
+		mc:         shared.NewMoneyCounter(moneyImage),
 	}
 
 	return state
@@ -69,4 +80,22 @@ func (p LevelSelection) Draw(screen *ebiten.Image) {
 	for _, level := range p.levels {
 		level.Draw(screen)
 	}
+	p.shop.Draw(screen)
+	p.mc.Draw(screen, p.sesPointer.CurrentMoney)
+}
+
+func newShopSprite(buildings *ebiten.Image) ebiten_sprite.EbitenSprite {
+	var shopScale = 1.5
+	var shopMargin float64 = 25
+
+	var shopRect = image.Rect(64, 1784, 96, 1824)
+
+	shopImage := buildings.SubImage(shopRect).(*ebiten.Image)
+
+	width := float64(shopRect.Dx()) * shopScale
+	height := float64(shopRect.Dy()) * shopScale
+	x := float64(constants.ScreenWidth) - width - shopMargin
+	y := float64(constants.ScreenHeight) - height - shopMargin
+
+	return ebiten_sprite.NewEbitenSprite(x, y, width, height, shopImage, shopScale)
 }

@@ -5,6 +5,7 @@ import (
 	"canon-tower-defense/ebiten/ebiten_sound"
 	"canon-tower-defense/ebiten/ebiten_sprite"
 	"canon-tower-defense/game"
+
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
@@ -114,9 +115,9 @@ func (e *EbitenMonster) Attack() {
 }
 
 // Hit plays the hit animation once, updates the life line and shows the damage taken; then idles or dies.
-func (e *EbitenMonster) Hit(damage game.HP) {
+func (e *EbitenMonster) Hit(damage game.HP, killed bool) {
 	e.damageText = NewDamageText(damage, e.sprite.GetRectangle())
-	e.setState(NewMonsterHitState(e))
+	e.setState(NewMonsterHitState(e, killed))
 }
 
 func (e *EbitenMonster) IsBusy() bool {

@@ -6,6 +6,7 @@ import (
 	"canon-tower-defense/ebiten/states/game_over_state"
 	"canon-tower-defense/ebiten/states/victory_state"
 	"canon-tower-defense/game"
+
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
@@ -52,7 +53,7 @@ func playAttacks(attacks []game.MonsterAttacked, attackers, targets *ebiten_mons
 			attacker.Attack()
 		}
 		if target := targets.Find(a.Target); target != nil {
-			target.Hit(a.Damage)
+			target.Hit(a.Damage, a.Killed)
 		}
 	}
 }
@@ -71,7 +72,7 @@ func (s *TurnState) Update(stack *states.StateStack, keys []ebiten.Key) error {
 
 	// TODO that should follow the factory actually.
 	if s.game.EnemiesDefeated() {
-		stack.Switch(victory_state.NewVictoryState(s.enemyTeam, s.game.GetLeveL()))
+		stack.Switch(victory_state.NewVictoryState(s.enemyTeam, s.game.GetLeveL(), s.game.MoneyEarned))
 		return nil
 	}
 	if s.game.EnemyReachedBase() {

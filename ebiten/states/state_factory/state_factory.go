@@ -1,13 +1,22 @@
 package state_factory
 
 import (
+	"canon-tower-defense/ebiten/assets"
 	"canon-tower-defense/ebiten/states"
 	"canon-tower-defense/ebiten/states/battle_state"
 	"canon-tower-defense/ebiten/states/level_selection"
+	"canon-tower-defense/game/session"
 	"fmt"
 )
 
-type CanonTowerDefenseStaticStateFactory struct{}
+type CanonTowerDefenseStaticStateFactory struct {
+	sessPointer *session.Session
+	images      assets.Images
+}
+
+func NewCanonTowerDefenseStaticStateFactory(sesPointer *session.Session, images assets.Images) CanonTowerDefenseStaticStateFactory {
+	return CanonTowerDefenseStaticStateFactory{sessPointer: sesPointer, images: images}
+}
 
 func (sgs CanonTowerDefenseStaticStateFactory) Create(stateName string, params ...any) states.State {
 	switch stateName {
@@ -32,9 +41,9 @@ func getLevel(params ...any) int {
 }
 
 func (sgs CanonTowerDefenseStaticStateFactory) battleState(level int) states.State {
-	return battle_state.NewBattleState(level)
+	return battle_state.NewBattleState(sgs.sessPointer, level, sgs.images.Money)
 }
 
 func (sgs CanonTowerDefenseStaticStateFactory) levelSelection() states.State {
-	return level_selection.NewLevelSelection()
+	return level_selection.NewLevelSelection(sgs.sessPointer, sgs.images.Buildings, sgs.images.Money)
 }

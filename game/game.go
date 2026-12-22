@@ -6,6 +6,7 @@ import (
 )
 
 type Turn int
+type Money int
 
 // Phase is the step of the turn the game is in. A turn goes:
 // player action -> player team moves -> player team attacks -> enemy team moves -> enemy team attacks.
@@ -23,29 +24,28 @@ type CanonTDGame struct {
 	level        int
 	Battleground *Battleground
 	EnemyTeam    MonsterTeam
-	PlayerPool   PlayerPool
+	PlayerPool   *PlayerPool
 	PlayerTeam   MonsterTeam
 	Turns        []UserActions
 	turn         Turn
 	phase        Phase
+	MoneyEarned  Money
 }
 
 const TotalLevels int = 3
 
-// LevelGenerator builds the battleground and the enemy team for a level.
-// The enemy team must point to the returned battleground.
 type LevelGenerator interface {
-	Generate(level int) (*Battleground, MonsterTeam, PlayerPool)
+	Generate(level int) (*Battleground, MonsterTeam)
 }
 
-func Start(lg LevelGenerator, level int) CanonTDGame {
-	bg, enemies, pool := lg.Generate(level)
+func Start(lg LevelGenerator, level int, pp *PlayerPool) CanonTDGame {
+	bg, enemies := lg.Generate(level)
 
 	return CanonTDGame{
 		level:        level,
 		Battleground: bg,
 		EnemyTeam:    enemies,
-		PlayerPool:   pool,
+		PlayerPool:   pp,
 		PlayerTeam:   NewPlayerTeam(bg),
 		phase:        PlayerActionPhase,
 	}
@@ -107,8 +107,17 @@ func (g *CanonTDGame) PlayerTeamMoves() {
 func (g *CanonTDGame) PlayerTeamAttacks() []MonsterAttacked {
 	g.checkPhase(PlayerAttackPhase)
 	attacks := g.PlayerTeam.attack(g.turn)
+	g.collectRewards(attacks)
 	g.phase = EnemyMovePhase
 	return attacks
+}
+
+func (g *CanonTDGame) collectRewards(attacks []MonsterAttacked) {
+	for _, a := range attacks {
+		if a.Killed {
+			g.MoneyEarned += a.Target.Reward
+		}
+	}
 }
 
 func (g *CanonTDGame) EnemyTeamMoves() {

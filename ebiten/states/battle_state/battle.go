@@ -10,22 +10,27 @@ import (
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_deploy"
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_monster"
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_pool"
+	"canon-tower-defense/ebiten/states/shared"
 	"canon-tower-defense/game"
 	"canon-tower-defense/game/data"
+	"canon-tower-defense/game/session"
 	"fmt"
+	"image"
+	"image/color"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/vector"
 	"golang.org/x/image/font/basicfont"
-	"image"
-	"image/color"
 )
 
 const GameOverLine float32 = 510
 
 type BattleState struct {
 	game               *game.CanonTDGame
+	sess               *session.Session
 	ebitenBattleGround ebiten_background.EbitenBattleGround
+	mc                 shared.MoneyCounter
 	deployZone         ebiten_deploy.DeployZone
 	playerPool         *ebiten_pool.EbitenPlayerPool
 	playButton         ebiten_pool.PlayButton
@@ -33,16 +38,18 @@ type BattleState struct {
 	playerTeam         *ebiten_monster.EbitenMonsterTeam
 }
 
-func NewBattleState(level int) *BattleState {
-	g := game.Start(data.HardcodedLevelGenerator{}, level)
+func NewBattleState(sesPointer *session.Session, level int, moneyImage *ebiten.Image) *BattleState {
+	g := game.Start(data.HardcodedLevelGenerator{}, level, &sesPointer.PlayerMonsters)
 
 	layout := ebiten_monster.NewBoardLayout(g.Battleground)
 
 	return &BattleState{
 		game:               &g,
+		sess:               sesPointer,
+		mc:                 shared.NewMoneyCounter(moneyImage),
 		ebitenBattleGround: ebiten_background.NewEbitenBattleGround(g.Battleground),
 		deployZone:         ebiten_deploy.NewDeployZone(g.Battleground),
-		playerPool:         ebiten_pool.NewEbitenPlayerPool(&g.PlayerPool),
+		playerPool:         ebiten_pool.NewEbitenPlayerPool(g.PlayerPool),
 		playButton:         ebiten_pool.NewPlayButton(),
 		enemyTeam:          ebiten_monster.NewEbitenMonsterTeam(&g.EnemyTeam, layout),
 		playerTeam:         ebiten_monster.NewEbitenMonsterTeam(&g.PlayerTeam, layout),
@@ -110,6 +117,7 @@ func (s *BattleState) Draw(screen *ebiten.Image) {
 	s.playerPool.Draw(screen)
 	ebitenutil.DebugPrint(screen, fmt.Sprintf("TPS: %0.2f\nbuild: %s", ebiten.ActualTPS(), constants.BuildStamp))
 	s.drawLevelNumber(screen)
+	s.mc.Draw(screen, s.sess.CurrentMoney+s.game.MoneyEarned)
 }
 
 func (s *BattleState) drawLevelNumber(screen *ebiten.Image) {

@@ -5,7 +5,7 @@ import "canon-tower-defense/game"
 type HardcodedLevelGenerator struct{}
 
 // Generate returns the level; levels not made yet return Level1.
-func (lg HardcodedLevelGenerator) Generate(level int) (*game.Battleground, game.MonsterTeam, game.PlayerPool) {
+func (lg HardcodedLevelGenerator) Generate(level int) (*game.Battleground, game.MonsterTeam) {
 	switch level {
 	case 3:
 		return Level3()

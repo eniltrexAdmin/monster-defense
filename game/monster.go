@@ -28,6 +28,8 @@ type MonsterTemplate struct {
 	HealthPoints HP
 	Attack       Attack
 	Movement     BattleGroundMovement
+	CostMoney    Money
+	RewardMoney  Money
 }
 
 type Monster struct {
@@ -36,6 +38,7 @@ type Monster struct {
 	MaxLife           HP
 	HealthPoints      HP
 	Attack            Attack
+	MoneyReward       Money
 	Movement          BattleGroundMovement
 	CurrentColumn     BattleGroundColumn
 	CurrentRow        BattleGroundRow
@@ -52,6 +55,7 @@ func newMonster(side Side, m MonsterTemplate) *Monster {
 		MaxLife:      m.HealthPoints,
 		HealthPoints: m.HealthPoints,
 		Attack:       m.Attack,
+		MoneyReward:  m.RewardMoney,
 		Movement:     m.Movement,
 		hitHistory:   make(map[Turn]MonsterHit),
 	}
