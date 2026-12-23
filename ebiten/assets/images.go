@@ -25,17 +25,17 @@ type ButtonImages struct {
 
 func LoadImages() Images {
 	return Images{
-		Buildings: decodeImage(Buildings),
-		Money:     decodeImage(money),
+		Buildings: DecodeImage(Buildings),
+		Money:     DecodeImage(money),
 		Button: ButtonImages{
-			Normal:   decodeImage(buttonNormal),
-			Pressed:  decodeImage(buttonPressed),
-			Selected: decodeImage(buttonSelected),
+			Normal:   DecodeImage(buttonNormal),
+			Pressed:  DecodeImage(buttonPressed),
+			Selected: DecodeImage(buttonSelected),
 		},
 	}
 }
 
-func decodeImage(data []byte) *ebiten.Image {
+func DecodeImage(data []byte) *ebiten.Image {
 	img, _, err := image.Decode(bytes.NewReader(data))
 	if err != nil {
 		log.Fatal(err)

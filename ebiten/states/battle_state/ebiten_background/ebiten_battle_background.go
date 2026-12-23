@@ -3,7 +3,7 @@ package ebiten_background
 import (
 	"canon-tower-defense/ebiten/assets"
 	"canon-tower-defense/ebiten/constants"
-	"canon-tower-defense/game"
+	"canon-tower-defense/game/battle"
 	"image"
 	"image/color"
 
@@ -30,7 +30,7 @@ type EbitenBattleGround struct {
 	image *ebiten.Image
 }
 
-func NewEbitenBattleGround(bg *game.Battleground, buildings *ebiten.Image) EbitenBattleGround {
+func NewEbitenBattleGround(bg *battle.Battleground, buildings *ebiten.Image) EbitenBattleGround {
 	floor := buildings.SubImage(floorRect).(*ebiten.Image)
 	pathBody := buildings.SubImage(pathBodyRect).(*ebiten.Image)
 	pathBottomCap := buildings.SubImage(pathBottomCapRect).(*ebiten.Image)

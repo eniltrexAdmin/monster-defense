@@ -2,6 +2,7 @@ package states
 
 import (
 	"canon-tower-defense/debug"
+
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
@@ -19,6 +20,7 @@ type StateFactory interface {
 
 const BattleStateName string = "BattleState"
 const LevelSelectionStateName string = "LevelSelectionState"
+const ShopStateName string = "ShopState"
 
 type StateStack struct {
 	states       []State

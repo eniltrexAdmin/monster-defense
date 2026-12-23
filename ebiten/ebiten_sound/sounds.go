@@ -4,11 +4,12 @@ import (
 	"bytes"
 	"canon-tower-defense/ebiten/assets"
 	"canon-tower-defense/ebiten/constants"
-	"github.com/hajimehoshi/ebiten/v2/audio"
-	"github.com/hajimehoshi/ebiten/v2/audio/wav"
 	"io"
 	"log"
 	"time"
+
+	"github.com/hajimehoshi/ebiten/v2/audio"
+	"github.com/hajimehoshi/ebiten/v2/audio/wav"
 )
 
 type Sound int
@@ -18,7 +19,6 @@ const (
 	MonsterDie
 	BossDie
 	IceMonsterDie
-	FireCanon
 	GameOver
 	Victory
 	SelectLevel
@@ -41,7 +41,6 @@ var defs = [soundCount]soundDef{
 	MonsterDie:    {assets.MonsterDieSound, 3},
 	BossDie:       {assets.BossDieSound, 1},
 	IceMonsterDie: {assets.IceMonsterDeath, 2},
-	FireCanon:     {assets.FireCanon, 2},
 	GameOver:      {assets.GameOverSound, 1},
 	Victory:       {assets.VictorySound, 1},
 	SelectLevel:   {assets.SelectSound, 1},

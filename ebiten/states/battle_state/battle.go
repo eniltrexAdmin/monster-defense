@@ -2,6 +2,7 @@ package battle_state
 
 import (
 	"canon-tower-defense/debug"
+	"canon-tower-defense/ebiten/assets"
 	"canon-tower-defense/ebiten/constants"
 	"canon-tower-defense/ebiten/ebiten_sprite"
 	"canon-tower-defense/ebiten/gui_helpers"
@@ -11,8 +12,9 @@ import (
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_monster"
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_pool"
 	"canon-tower-defense/ebiten/states/shared"
-	"canon-tower-defense/game"
+	"canon-tower-defense/game/battle"
 	"canon-tower-defense/game/data"
+	"canon-tower-defense/game/monster"
 	"canon-tower-defense/game/session"
 	"fmt"
 	"image"
@@ -24,7 +26,7 @@ import (
 )
 
 type BattleState struct {
-	game               *game.CanonTDGame
+	game               *battle.CanonTDGame
 	sess               *session.Session
 	ebitenBattleGround ebiten_background.EbitenBattleGround
 	mc                 shared.MoneyCounter
@@ -36,9 +38,11 @@ type BattleState struct {
 }
 
 func NewBattleState(sesPointer *session.Session, level int, moneyImage *ebiten.Image, buildings *ebiten.Image) *BattleState {
-	g := game.Start(data.HardcodedLevelGenerator{}, level, &sesPointer.PlayerMonsters)
+	g := battle.Start(data.HardcodedLevelGenerator{}, level, &sesPointer.PlayerMonsters)
 
 	layout := ebiten_monster.NewBoardLayout(g.Battleground)
+
+	playSign := assets.DecodeImage(assets.PlaySign)
 
 	return &BattleState{
 		game:               &g,
@@ -47,7 +51,7 @@ func NewBattleState(sesPointer *session.Session, level int, moneyImage *ebiten.I
 		ebitenBattleGround: ebiten_background.NewEbitenBattleGround(g.Battleground, buildings),
 		deployZone:         ebiten_deploy.NewDeployZone(g.Battleground, buildings),
 		playerPool:         ebiten_pool.NewEbitenPlayerPool(g.PlayerPool),
-		playButton:         ebiten_pool.NewPlayButton(),
+		playButton:         ebiten_pool.NewPlayButton(playSign),
 		enemyTeam:          ebiten_monster.NewEbitenMonsterTeam(&g.EnemyTeam, layout),
 		playerTeam:         ebiten_monster.NewEbitenMonsterTeam(&g.PlayerTeam, layout),
 	}
@@ -85,7 +89,7 @@ func (s *BattleState) Update(stack *states.StateStack, keys []ebiten.Key) error 
 	return nil
 }
 
-func (s *BattleState) deploy(template game.MonsterTemplate, x, y int) {
+func (s *BattleState) deploy(template monster.Template, x, y int) {
 	column, onSquare := s.deployZone.ColumnAt(x, y)
 	if !onSquare {
 		return

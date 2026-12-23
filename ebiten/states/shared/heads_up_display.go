@@ -3,7 +3,7 @@ package shared
 import (
 	"canon-tower-defense/ebiten/constants"
 	"canon-tower-defense/ebiten/gui_helpers"
-	"canon-tower-defense/game"
+	"canon-tower-defense/game/session"
 	"fmt"
 	"image"
 	"image/color"
@@ -27,7 +27,7 @@ func NewMoneyCounter(icon *ebiten.Image) MoneyCounter {
 	return MoneyCounter{icon: icon}
 }
 
-func (mc MoneyCounter) Draw(screen *ebiten.Image, amount game.Money) {
+func (mc MoneyCounter) Draw(screen *ebiten.Image, amount session.Money) {
 	textRight := constants.ScreenWidth - moneyMargin
 	textLeft := textRight - moneyTextWidth
 	top := constants.ScreenHeight - moneyMargin - moneyIconSize

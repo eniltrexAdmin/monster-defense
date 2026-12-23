@@ -1,19 +1,15 @@
 package ebiten_monster
 
 import (
-	"bytes"
 	"canon-tower-defense/ebiten/assets"
 	"canon-tower-defense/ebiten/ebiten_sound"
 	"canon-tower-defense/ebiten/ebiten_sprite"
-	"canon-tower-defense/game"
+	"canon-tower-defense/game/battle"
 	"canon-tower-defense/game/data"
 	"fmt"
-	"github.com/hajimehoshi/ebiten/v2"
-	"image"
-	"log"
 )
 
-func LoadMonsterSounds(m *game.Monster) EbitenMonsterSoundEffects {
+func LoadMonsterSounds(m *battle.Monster) EbitenMonsterSoundEffects {
 	switch m.Name {
 	case data.AncientDragon:
 		return EbitenMonsterSoundEffects{Hit: ebiten_sound.MonsterHit, Dead: ebiten_sound.BossDie}
@@ -24,7 +20,7 @@ func LoadMonsterSounds(m *game.Monster) EbitenMonsterSoundEffects {
 	}
 }
 
-func LoadMonsterImages(m *game.Monster) EbitenMonsterAnimationsSprites {
+func LoadMonsterImages(m *battle.Monster) EbitenMonsterAnimationsSprites {
 	return LoadMonsterImagesByName(m.Name)
 }
 
@@ -71,19 +67,19 @@ func LoadMonsterImagesByName(name string) EbitenMonsterAnimationsSprites {
 func BeholderImages() EbitenMonsterAnimationsSprites {
 	return EbitenMonsterAnimationsSprites{
 		Idle: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.Beholder),
+			assets.DecodeImage(assets.Beholder),
 			64, 64,
 		),
 		Hit: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.BeholderHit),
+			assets.DecodeImage(assets.BeholderHit),
 			64, 64,
 		),
 		Dead: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.BeholderDie),
+			assets.DecodeImage(assets.BeholderDie),
 			64, 64,
 		),
 		Attack: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.BeholderAttack),
+			assets.DecodeImage(assets.BeholderAttack),
 			128, 128,
 		),
 	}
@@ -92,19 +88,19 @@ func BeholderImages() EbitenMonsterAnimationsSprites {
 func LizardFolkImages() EbitenMonsterAnimationsSprites {
 	return EbitenMonsterAnimationsSprites{
 		Idle: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.LizardFolk),
+			assets.DecodeImage(assets.LizardFolk),
 			48, 72,
 		),
 		Hit: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.LizardFolkHit),
+			assets.DecodeImage(assets.LizardFolkHit),
 			48, 72,
 		),
 		Dead: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.LizardFolkDie),
+			assets.DecodeImage(assets.LizardFolkDie),
 			48, 72,
 		),
 		Attack: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.LizardFolkAttack),
+			assets.DecodeImage(assets.LizardFolkAttack),
 			144, 168,
 		),
 	}
@@ -113,19 +109,19 @@ func LizardFolkImages() EbitenMonsterAnimationsSprites {
 func MedusaImages() EbitenMonsterAnimationsSprites {
 	return EbitenMonsterAnimationsSprites{
 		Idle: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.Medusa),
+			assets.DecodeImage(assets.Medusa),
 			64, 64,
 		),
 		Hit: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.MedusaHit),
+			assets.DecodeImage(assets.MedusaHit),
 			64, 64,
 		),
 		Dead: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.MedusaDie),
+			assets.DecodeImage(assets.MedusaDie),
 			64, 64,
 		),
 		Attack: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.MedusaAttack),
+			assets.DecodeImage(assets.MedusaAttack),
 			128, 128,
 		),
 	}
@@ -134,19 +130,19 @@ func MedusaImages() EbitenMonsterAnimationsSprites {
 func SerpentFlyImages() EbitenMonsterAnimationsSprites {
 	return EbitenMonsterAnimationsSprites{
 		Idle: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.SerpentFly),
+			assets.DecodeImage(assets.SerpentFly),
 			32, 32,
 		),
 		Hit: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.SerpentFlyHit),
+			assets.DecodeImage(assets.SerpentFlyHit),
 			32, 32,
 		),
 		Dead: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.SerpentFlyDie),
+			assets.DecodeImage(assets.SerpentFlyDie),
 			32, 32,
 		),
 		Attack: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.SerpentFlyAttack),
+			assets.DecodeImage(assets.SerpentFlyAttack),
 			96, 96,
 		),
 	}
@@ -155,19 +151,19 @@ func SerpentFlyImages() EbitenMonsterAnimationsSprites {
 func SlimeImages() EbitenMonsterAnimationsSprites {
 	return EbitenMonsterAnimationsSprites{
 		Idle: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.Slime),
+			assets.DecodeImage(assets.Slime),
 			32, 32,
 		),
 		Hit: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.SlimeHit),
+			assets.DecodeImage(assets.SlimeHit),
 			32, 32,
 		),
 		Dead: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.SlimeDie),
+			assets.DecodeImage(assets.SlimeDie),
 			32, 32,
 		),
 		Attack: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.SlimeAttack),
+			assets.DecodeImage(assets.SlimeAttack),
 			96, 96,
 		),
 	}
@@ -176,19 +172,19 @@ func SlimeImages() EbitenMonsterAnimationsSprites {
 func PurpleWorm() EbitenMonsterAnimationsSprites {
 	return EbitenMonsterAnimationsSprites{
 		Idle: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.PurpleWorm),
+			assets.DecodeImage(assets.PurpleWorm),
 			64, 64,
 		),
 		Hit: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.PurpleWormHit),
+			assets.DecodeImage(assets.PurpleWormHit),
 			64, 64,
 		),
 		Dead: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.PurpleWormDie),
+			assets.DecodeImage(assets.PurpleWormDie),
 			64, 64,
 		),
 		Attack: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.PurpleWormAttack),
+			assets.DecodeImage(assets.PurpleWormAttack),
 			128, 128,
 		),
 	}
@@ -197,19 +193,19 @@ func PurpleWorm() EbitenMonsterAnimationsSprites {
 func Dragon() EbitenMonsterAnimationsSprites {
 	return EbitenMonsterAnimationsSprites{
 		Idle: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.Dragon),
+			assets.DecodeImage(assets.Dragon),
 			64, 64,
 		),
 		Hit: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.DragonHit),
+			assets.DecodeImage(assets.DragonHit),
 			64, 64,
 		),
 		Dead: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.DragonDie),
+			assets.DecodeImage(assets.DragonDie),
 			64, 64,
 		),
 		Attack: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.DragonAttack),
+			assets.DecodeImage(assets.DragonAttack),
 			224, 224,
 		),
 	}
@@ -218,19 +214,19 @@ func Dragon() EbitenMonsterAnimationsSprites {
 func DjinnImages() EbitenMonsterAnimationsSprites {
 	return EbitenMonsterAnimationsSprites{
 		Idle: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.Djinn),
+			assets.DecodeImage(assets.Djinn),
 			64, 64,
 		),
 		Hit: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.DjinnHit),
+			assets.DecodeImage(assets.DjinnHit),
 			64, 64,
 		),
 		Dead: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.DjinnDie),
+			assets.DecodeImage(assets.DjinnDie),
 			64, 64,
 		),
 		Attack: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.DjinnAttack),
+			assets.DecodeImage(assets.DjinnAttack),
 			128, 64,
 		),
 	}
@@ -239,19 +235,19 @@ func DjinnImages() EbitenMonsterAnimationsSprites {
 func AncientDragonImages() EbitenMonsterAnimationsSprites {
 	return EbitenMonsterAnimationsSprites{
 		Idle: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.AncientDragon),
+			assets.DecodeImage(assets.AncientDragon),
 			96, 96,
 		),
 		Hit: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.AncientDragonHit),
+			assets.DecodeImage(assets.AncientDragonHit),
 			96, 96,
 		),
 		Dead: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.AncientDragonDie),
+			assets.DecodeImage(assets.AncientDragonDie),
 			96, 96,
 		),
 		Attack: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.AncientDragonAttack),
+			assets.DecodeImage(assets.AncientDragonAttack),
 			288, 288,
 		),
 	}
@@ -260,19 +256,19 @@ func AncientDragonImages() EbitenMonsterAnimationsSprites {
 func DeathKnightImages() EbitenMonsterAnimationsSprites {
 	return EbitenMonsterAnimationsSprites{
 		Idle: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.DeathKnight),
+			assets.DecodeImage(assets.DeathKnight),
 			64, 64,
 		),
 		Hit: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.DeathKnightHit),
+			assets.DecodeImage(assets.DeathKnightHit),
 			64, 64,
 		),
 		Dead: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.DeathKnightDie),
+			assets.DecodeImage(assets.DeathKnightDie),
 			64, 64,
 		),
 		Attack: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.DeathKnightAttack),
+			assets.DecodeImage(assets.DeathKnightAttack),
 			128, 128,
 		),
 	}
@@ -281,19 +277,19 @@ func DeathKnightImages() EbitenMonsterAnimationsSprites {
 func FrostGiantImages() EbitenMonsterAnimationsSprites {
 	return EbitenMonsterAnimationsSprites{
 		Idle: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.FrostGiant),
+			assets.DecodeImage(assets.FrostGiant),
 			64, 64,
 		),
 		Hit: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.FrostGiantHit),
+			assets.DecodeImage(assets.FrostGiantHit),
 			64, 64,
 		),
 		Dead: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.FrostGiantDie),
+			assets.DecodeImage(assets.FrostGiantDie),
 			64, 64,
 		),
 		Attack: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.FrostGiantAttack),
+			assets.DecodeImage(assets.FrostGiantAttack),
 			128, 128,
 		),
 	}
@@ -302,19 +298,19 @@ func FrostGiantImages() EbitenMonsterAnimationsSprites {
 func OniImages() EbitenMonsterAnimationsSprites {
 	return EbitenMonsterAnimationsSprites{
 		Idle: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.Oni),
+			assets.DecodeImage(assets.Oni),
 			64, 64,
 		),
 		Hit: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.OniHit),
+			assets.DecodeImage(assets.OniHit),
 			64, 64,
 		),
 		Dead: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.OniDie),
+			assets.DecodeImage(assets.OniDie),
 			64, 64,
 		),
 		Attack: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.OniAttack),
+			assets.DecodeImage(assets.OniAttack),
 			64, 64,
 		),
 	}
@@ -323,19 +319,19 @@ func OniImages() EbitenMonsterAnimationsSprites {
 func OwlBearImages() EbitenMonsterAnimationsSprites {
 	return EbitenMonsterAnimationsSprites{
 		Idle: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.Owlbear),
+			assets.DecodeImage(assets.Owlbear),
 			64, 64,
 		),
 		Hit: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.OwlbearHit),
+			assets.DecodeImage(assets.OwlbearHit),
 			64, 64,
 		),
 		Dead: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.OwlbearDie),
+			assets.DecodeImage(assets.OwlbearDie),
 			64, 64,
 		),
 		Attack: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.OwlbearAttack),
+			assets.DecodeImage(assets.OwlbearAttack),
 			128, 128,
 		),
 	}
@@ -344,19 +340,19 @@ func OwlBearImages() EbitenMonsterAnimationsSprites {
 func SamuraiImages() EbitenMonsterAnimationsSprites {
 	return EbitenMonsterAnimationsSprites{
 		Idle: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.Samurai),
+			assets.DecodeImage(assets.Samurai),
 			32, 48,
 		),
 		Hit: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.SamuraiHit),
+			assets.DecodeImage(assets.SamuraiHit),
 			32, 48,
 		),
 		Dead: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.SamuraiDie),
+			assets.DecodeImage(assets.SamuraiDie),
 			32, 48,
 		),
 		Attack: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.SamuraiAttack),
+			assets.DecodeImage(assets.SamuraiAttack),
 			96, 112,
 		),
 	}
@@ -365,28 +361,20 @@ func SamuraiImages() EbitenMonsterAnimationsSprites {
 func TenguImages() EbitenMonsterAnimationsSprites {
 	return EbitenMonsterAnimationsSprites{
 		Idle: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.Tengu),
+			assets.DecodeImage(assets.Tengu),
 			64, 64,
 		),
 		Hit: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.TenguHit),
+			assets.DecodeImage(assets.TenguHit),
 			64, 64,
 		),
 		Dead: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.TenguDie),
+			assets.DecodeImage(assets.TenguDie),
 			64, 64,
 		),
 		Attack: ebiten_sprite.NewAnimatedSprite(
-			loadImage(assets.TenguAttack),
+			assets.DecodeImage(assets.TenguAttack),
 			128, 128,
 		),
 	}
-}
-
-func loadImage(data []byte) *ebiten.Image {
-	img, _, err := image.Decode(bytes.NewReader(data))
-	if err != nil {
-		log.Fatal(err)
-	}
-	return ebiten.NewImageFromImage(img)
 }

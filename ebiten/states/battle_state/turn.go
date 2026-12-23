@@ -5,7 +5,7 @@ import (
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_monster"
 	"canon-tower-defense/ebiten/states/game_over_state"
 	"canon-tower-defense/ebiten/states/victory_state"
-	"canon-tower-defense/game"
+	"canon-tower-defense/game/battle"
 	"canon-tower-defense/game/session"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -15,7 +15,7 @@ import (
 // player team moves, player team attacks, enemy team moves, enemy team attacks.
 // Each phase changes the domain and starts the animations; the next one waits until they finish.
 type TurnState struct {
-	game       *game.CanonTDGame
+	game       *battle.CanonTDGame
 	sesPointer *session.Session
 	playerTeam *ebiten_monster.EbitenMonsterTeam
 	enemyTeam  *ebiten_monster.EbitenMonsterTeam
@@ -23,7 +23,7 @@ type TurnState struct {
 	next       int
 }
 
-func newTurnState(g *game.CanonTDGame, ses *session.Session, playerTeam, enemyTeam *ebiten_monster.EbitenMonsterTeam) *TurnState {
+func newTurnState(g *battle.CanonTDGame, ses *session.Session, playerTeam, enemyTeam *ebiten_monster.EbitenMonsterTeam) *TurnState {
 	s := &TurnState{
 		game:       g,
 		sesPointer: ses,
@@ -50,7 +50,7 @@ func newTurnState(g *game.CanonTDGame, ses *session.Session, playerTeam, enemyTe
 }
 
 // playAttacks: attackers play the attack animation and their targets the hit one, at the same time.
-func playAttacks(attacks []game.MonsterAttacked, attackers, targets *ebiten_monster.EbitenMonsterTeam) {
+func playAttacks(attacks []battle.MonsterAttacked, attackers, targets *ebiten_monster.EbitenMonsterTeam) {
 	for _, a := range attacks {
 		if attacker := attackers.Find(a.Attacker); attacker != nil {
 			attacker.Attack()

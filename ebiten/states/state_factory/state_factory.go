@@ -5,6 +5,7 @@ import (
 	"canon-tower-defense/ebiten/states"
 	"canon-tower-defense/ebiten/states/battle_state"
 	"canon-tower-defense/ebiten/states/level_selection"
+	"canon-tower-defense/ebiten/states/shop"
 	"canon-tower-defense/game/session"
 	"fmt"
 )
@@ -24,6 +25,8 @@ func (sgs CanonTowerDefenseStaticStateFactory) Create(stateName string, params .
 		return sgs.battleState(getLevel(params...))
 	case states.LevelSelectionStateName:
 		return sgs.levelSelection()
+	case states.ShopStateName:
+		return sgs.shop()
 	default:
 		panic(fmt.Sprintf("Unknown state name: %s", stateName))
 	}
@@ -46,4 +49,8 @@ func (sgs CanonTowerDefenseStaticStateFactory) battleState(level int) states.Sta
 
 func (sgs CanonTowerDefenseStaticStateFactory) levelSelection() states.State {
 	return level_selection.NewLevelSelection(sgs.sessPointer, sgs.images.Buildings, sgs.images.Money, sgs.images.Button)
+}
+
+func (sgs CanonTowerDefenseStaticStateFactory) shop() states.State {
+	return shop.NewShop(sgs.sessPointer, sgs.images.Money)
 }

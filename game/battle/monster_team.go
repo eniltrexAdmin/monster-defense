@@ -1,6 +1,10 @@
-package game
+package battle
 
-import "sort"
+import (
+	"canon-tower-defense/game/monster"
+	"canon-tower-defense/game/session"
+	"sort"
+)
 
 // at some point just having one index should suffice:
 // satting the "goal" like 6 or 7, and total rows
@@ -42,33 +46,38 @@ func NewPlayerTeam(bg *Battleground) MonsterTeam {
 	return NewMonsterTeam(bg, PlayerSide)
 }
 
-// AddMonster puts a new monster of this team on the battleground.
-// It fails if the position is out of the board or already taken by any monster.
-func (mt *MonsterTeam) AddMonster(indexRow, indexColumn int, m MonsterTemplate) error {
-	p := Position{Row: BattleGroundRow(indexRow), Column: BattleGroundColumn(indexColumn)}
-	if err := mt.Battleground.checkDeployPosition(mt.Side, p); err != nil {
-		return err
+// Deploy puts a player monster on the base row. Killing it is worth nothing to anyone.
+func (mt *MonsterTeam) Deploy(column BattleGroundColumn, t monster.Template, movement BattleGroundMovement) error {
+	if mt.Side != PlayerSide {
+		panic("Deploy on the enemy team")
 	}
-	monster := newMonster(mt.Side, m)
-	if err := mt.Battleground.place(monster, p); err != nil {
-		return err
-	}
-	mt.Monsters = append(mt.Monsters, monster)
-	return nil
+	return mt.add(int(PlayerBaseRow), int(column), t, movement, 0)
 }
 
-// MustAddMonster puts a new monster of this team on the battleground.
-// It panics if the position is out of the board or already taken by any monster.
-func (mt *MonsterTeam) MustAddMonster(indexRow, indexColumn int, m MonsterTemplate) {
+// AddEnemy is for level data: an enemy worth `reward` money when the player kills it.
+// It panics if used on the player team, or if the position is wrong.
+func (mt *MonsterTeam) AddEnemy(indexRow, indexColumn int, t monster.Template, movement BattleGroundMovement, reward session.Money) {
+	if mt.Side != EnemySide {
+		panic("AddEnemy on the player team")
+	}
+	if err := mt.add(indexRow, indexColumn, t, movement, reward); err != nil {
+		panic(err)
+	}
+}
+
+// add puts a new monster of this team on the battleground.
+// It fails if the position is out of the board or already taken by any monster.
+func (mt *MonsterTeam) add(indexRow, indexColumn int, t monster.Template, movement BattleGroundMovement, reward session.Money) error {
 	p := Position{Row: BattleGroundRow(indexRow), Column: BattleGroundColumn(indexColumn)}
 	if err := mt.Battleground.checkDeployPosition(mt.Side, p); err != nil {
-		panic(err)
+		return err
 	}
-	monster := newMonster(mt.Side, m)
-	if err := mt.Battleground.place(monster, p); err != nil {
-		panic(err)
+	m := newMonster(mt.Side, t, movement, reward)
+	if err := mt.Battleground.place(m, p); err != nil {
+		return err
 	}
-	mt.Monsters = append(mt.Monsters, monster)
+	mt.Monsters = append(mt.Monsters, m)
+	return nil
 }
 
 // charge moves every living monster of the team. A monster can't move into a cell
@@ -77,13 +86,13 @@ func (mt *MonsterTeam) MustAddMonster(indexRow, indexColumn int, m MonsterTempla
 // A player monster that walks past the last visible row leaves the battle: it's removed
 // from the battleground and from the team.
 func (mt *MonsterTeam) charge() {
-	for _, monster := range mt.frontFirst() {
-		if !monster.IsAlive() {
+	for _, m := range mt.frontFirst() {
+		if !m.IsAlive() {
 			continue
 		}
-		monster.Move(mt.Battleground)
-		if mt.Side == PlayerSide && monster.CurrentRow >= mt.Battleground.VisibleRows {
-			mt.leave(monster)
+		m.Move(mt.Battleground)
+		if mt.Side == PlayerSide && m.CurrentRow >= mt.Battleground.VisibleRows {
+			mt.leave(m)
 		}
 	}
 }
@@ -114,7 +123,7 @@ func (mt *MonsterTeam) frontFirst() []*Monster {
 type MonsterAttacked struct {
 	Attacker *Monster
 	Target   *Monster
-	Damage   HP
+	Damage   monster.HP
 	Killed   bool
 }
 

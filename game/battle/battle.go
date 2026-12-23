@@ -1,12 +1,13 @@
-package game
+package battle
 
 import (
 	"canon-tower-defense/debug"
+	"canon-tower-defense/game/monster"
+	"canon-tower-defense/game/session"
 	"fmt"
 )
 
 type Turn int
-type Money int
 
 // Phase is the step of the turn the game is in. A turn goes:
 // player action -> player team moves -> player team attacks -> enemy team moves -> enemy team attacks.
@@ -24,21 +25,20 @@ type CanonTDGame struct {
 	level        int
 	Battleground *Battleground
 	EnemyTeam    MonsterTeam
-	PlayerPool   *PlayerPool
+	PlayerPool   *session.PlayerPool
 	PlayerTeam   MonsterTeam
 	Turns        []UserActions
 	turn         Turn
 	phase        Phase
-	MoneyEarned  Money
+	MoneyEarned  session.Money
 }
-
-const TotalLevels int = 3
 
 type LevelGenerator interface {
 	Generate(level int) (*Battleground, MonsterTeam)
+	DefaultMovement(t monster.Template, bg *Battleground) BattleGroundMovement
 }
 
-func Start(lg LevelGenerator, level int, pp *PlayerPool) CanonTDGame {
+func Start(lg LevelGenerator, level int, pp *session.PlayerPool) CanonTDGame {
 	bg, enemies := lg.Generate(level)
 
 	return CanonTDGame{
@@ -80,15 +80,16 @@ func (g *CanonTDGame) checkPhase(expected Phase) {
 // PlayerDeployMonster takes a monster from the pool and places it on the player's base row,
 // in the given column. It fails, and the pool keeps the monster, if none is left
 // or the square is taken. The player can deploy several monsters before EndPlayerAction.
-func (g *CanonTDGame) PlayerDeployMonster(template MonsterTemplate, c BattleGroundColumn) error {
+// This is like a domain service, modifying two aggregate roots at once. atomically.
+func (g *CanonTDGame) PlayerDeployMonster(template monster.Template, c BattleGroundColumn) error {
 	g.checkPhase(PlayerActionPhase)
-	if err := g.PlayerPool.checkAvailable(template.Name); err != nil {
+	if err := g.PlayerPool.CheckAvailable(template.Name); err != nil {
 		return err
 	}
-	if err := g.PlayerTeam.AddMonster(int(PlayerBaseRow), int(c), template); err != nil {
+	if err := g.PlayerTeam.Deploy(c, template, NewStraightMovement(1)); err != nil {
 		return err
 	}
-	g.PlayerPool.take(template.Name)
+	g.PlayerPool.Take(template.Name)
 	return nil
 }
 
@@ -136,12 +137,12 @@ func (g *CanonTDGame) EnemyTeamAttacks() []MonsterAttacked {
 	return attacks
 }
 
-// EnemiesDefeated: the player wins when no enemy is alive.
+// EnemiesDefeated the player wins when no enemy is alive.
 func (g *CanonTDGame) EnemiesDefeated() bool {
 	return !g.EnemyTeam.AnyAlive()
 }
 
-// EnemyReachedBase: the player loses when a living enemy walks past row 0.
+// EnemyReachedBase the player loses when a living enemy walks past row 0.
 func (g *CanonTDGame) EnemyReachedBase() bool {
 	for _, m := range g.EnemyTeam.Monsters {
 		if m.IsAlive() && m.CurrentRow < 0 {

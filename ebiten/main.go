@@ -7,7 +7,6 @@ import (
 	"canon-tower-defense/ebiten/states"
 	"canon-tower-defense/ebiten/states/presentation_state"
 	"canon-tower-defense/ebiten/states/state_factory"
-	"canon-tower-defense/game"
 	"canon-tower-defense/game/session"
 	"errors"
 	"log"
@@ -22,7 +21,7 @@ type EbitenGame struct {
 }
 
 func NewGame() EbitenGame {
-	sess := session.NewSession(game.TotalLevels)
+	sess := session.NewSession(session.TotalLevels)
 	ebiten_sound.Load()
 
 	factory := state_factory.NewCanonTowerDefenseStaticStateFactory(&sess, assets.LoadImages())
@@ -60,7 +59,7 @@ func main() {
 	ebiten.SetWindowSize(constants.ScreenWidth, constants.ScreenHeight) // the window that opens when you execute
 	ebiten.SetVsyncEnabled(true)
 	//ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
-	ebiten.SetWindowTitle("Canon defense")
+	ebiten.SetWindowTitle("Monster defense")
 	g := NewGame()
 	if err := ebiten.RunGame(&g); err != nil {
 		log.Fatal(err)

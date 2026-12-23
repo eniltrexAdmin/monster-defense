@@ -4,19 +4,21 @@ import (
 	"canon-tower-defense/ebiten/ebiten_sprite"
 	"canon-tower-defense/ebiten/gui_helpers"
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_monster"
-	"canon-tower-defense/game"
+	"canon-tower-defense/game/monster"
+	"canon-tower-defense/game/session"
 	"fmt"
-	"github.com/hajimehoshi/ebiten/v2"
-	"golang.org/x/image/font/basicfont"
 	"image"
 	"image/color"
+
+	"github.com/hajimehoshi/ebiten/v2"
+	"golang.org/x/image/font/basicfont"
 )
 
 const unavailableAlpha float32 = 0.3
 
 // poolEntry is one monster type of the pool: its idle animation, draggable, and how many are left.
 type poolEntry struct {
-	pool   *game.PlayerPool
+	pool   *session.PlayerPool
 	index  int
 	home   ebiten_sprite.ScreenCoordinate
 	sprite *ebiten_sprite.EbitenAnimatedSprite
@@ -25,7 +27,7 @@ type poolEntry struct {
 	lastX, lastY int
 }
 
-func newPoolEntry(pool *game.PlayerPool, index int, home ebiten_sprite.ScreenCoordinate) *poolEntry {
+func newPoolEntry(pool *session.PlayerPool, index int, home ebiten_sprite.ScreenCoordinate) *poolEntry {
 	am := pool.AvailableMonsters[index]
 	images := ebiten_monster.LoadMonsterImagesByName(am.Template().Name)
 	sprite := ebiten_sprite.NewFromCentralPoint(home.X, home.Y, images.Idle, 1, 0.1)
@@ -38,7 +40,7 @@ func newPoolEntry(pool *game.PlayerPool, index int, home ebiten_sprite.ScreenCoo
 	}
 }
 
-func (pe *poolEntry) template() game.MonsterTemplate {
+func (pe *poolEntry) template() monster.Template {
 	return pe.pool.AvailableMonsters[pe.index].Template()
 }
 

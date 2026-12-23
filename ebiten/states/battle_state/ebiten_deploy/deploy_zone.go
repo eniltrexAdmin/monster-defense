@@ -4,8 +4,9 @@ import (
 	"canon-tower-defense/ebiten/assets"
 	"canon-tower-defense/ebiten/constants"
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_background"
-	"canon-tower-defense/game"
+	"canon-tower-defense/game/battle"
 	"image"
+	"image/color"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
@@ -24,16 +25,19 @@ var (
 
 var (
 	// Placeholders: adjust to the real squares in buildings.png. Both must be the same size.
-	deployAreaRect            = image.Rect(130, 1210, 160, 1250)
+	deployAreaRect            = image.Rect(126, 1210, 160, 1250)
 	deployAreaHighlightedRect = image.Rect(520, 1220, 550, 1250)
 )
 
+// deployGroundColor is the floor inside the fortress walls (#d7d3bd). desert version.
+var deployGroundColor = color.RGBA{R: 0xd7, G: 0xd3, B: 0xbd, A: 0xff}
+
 type DeployZone struct {
-	wall  *ebiten.Image
-	areas []*deployArea
+	constructedImage *ebiten.Image
+	areas            []*deployArea
 }
 
-func NewDeployZone(bg *game.Battleground, buildings *ebiten.Image) DeployZone {
+func NewDeployZone(bg *battle.Battleground, buildings *ebiten.Image) DeployZone {
 	normal := buildings.SubImage(deployAreaRect).(*ebiten.Image)
 	highlighted := buildings.SubImage(deployAreaHighlightedRect).(*ebiten.Image)
 
@@ -46,7 +50,8 @@ func NewDeployZone(bg *game.Battleground, buildings *ebiten.Image) DeployZone {
 		da := newDeployArea(centerX, DeployYPlacement, normal, highlighted)
 		areas = append(areas, &da)
 	}
-	return DeployZone{wall: newWall(buildings), areas: areas}
+	fullPicture := newWall(buildings)
+	return DeployZone{constructedImage: fullPicture, areas: areas}
 }
 
 func newWall(buildings *ebiten.Image) *ebiten.Image {
@@ -58,6 +63,8 @@ func newWall(buildings *ebiten.Image) *ebiten.Image {
 
 	height := constants.ScreenHeight - int(ebiten_background.BattleGroundHeight)
 	wall := ebiten.NewImage(constants.ScreenWidth, height)
+
+	wall.Fill(deployGroundColor)
 
 	middleWidth := float64(wallMiddleRect.Dx()) * assets.BuildingsScale
 	for x := 0.0; x < constants.ScreenWidth; x += middleWidth {
@@ -74,7 +81,6 @@ func newWall(buildings *ebiten.Image) *ebiten.Image {
 		drawWallPiece(wall, leftSide, 0, y)
 		drawWallPiece(wall, rightSide, rightSideX, y)
 	}
-
 	return wall
 }
 
@@ -88,17 +94,17 @@ func drawWallPiece(dst, piece *ebiten.Image, x, y float64) {
 func (dz *DeployZone) Draw(screen *ebiten.Image) {
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM.Translate(0, ebiten_background.BattleGroundHeight)
-	screen.DrawImage(dz.wall, op)
+	screen.DrawImage(dz.constructedImage, op)
 	for _, area := range dz.areas {
 		area.draw(screen)
 	}
 }
 
 // ColumnAt returns the column of the square under the point, if any.
-func (dz *DeployZone) ColumnAt(x, y int) (game.BattleGroundColumn, bool) {
+func (dz *DeployZone) ColumnAt(x, y int) (battle.BattleGroundColumn, bool) {
 	for column, area := range dz.areas {
 		if image.Pt(x, y).In(area.GetRectangle()) {
-			return game.BattleGroundColumn(column), true
+			return battle.BattleGroundColumn(column), true
 		}
 	}
 	return 0, false

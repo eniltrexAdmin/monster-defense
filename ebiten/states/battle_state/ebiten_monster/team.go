@@ -1,23 +1,24 @@
 package ebiten_monster
 
 import (
-	"canon-tower-defense/game"
+	"canon-tower-defense/game/battle"
+
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
 // EbitenMonsterTeam draws one game.MonsterTeam (enemy or player).
 type EbitenMonsterTeam struct {
-	team      *game.MonsterTeam
+	team      *battle.MonsterTeam
 	layout    BoardLayout
 	monsters  []*EbitenMonster
-	byMonster map[*game.Monster]*EbitenMonster
+	byMonster map[*battle.Monster]*EbitenMonster
 }
 
-func NewEbitenMonsterTeam(team *game.MonsterTeam, layout BoardLayout) *EbitenMonsterTeam {
+func NewEbitenMonsterTeam(team *battle.MonsterTeam, layout BoardLayout) *EbitenMonsterTeam {
 	emt := &EbitenMonsterTeam{
 		team:      team,
 		layout:    layout,
-		byMonster: make(map[*game.Monster]*EbitenMonster),
+		byMonster: make(map[*battle.Monster]*EbitenMonster),
 	}
 	emt.Sync()
 	return emt
@@ -37,7 +38,7 @@ func (emt *EbitenMonsterTeam) Sync() {
 }
 
 // Find returns the sprite of a domain monster, or nil.
-func (emt *EbitenMonsterTeam) Find(m *game.Monster) *EbitenMonster {
+func (emt *EbitenMonsterTeam) Find(m *battle.Monster) *EbitenMonster {
 	return emt.byMonster[m]
 }
 
@@ -57,7 +58,7 @@ func (emt *EbitenMonsterTeam) Update() {
 // removeLeft drops the sprites of monsters that left the team (e.g. a player monster that
 // walked past the visible board), once they finished walking off the screen.
 func (emt *EbitenMonsterTeam) removeLeft() {
-	inTeam := make(map[*game.Monster]bool, len(emt.team.Monsters))
+	inTeam := make(map[*battle.Monster]bool, len(emt.team.Monsters))
 	for _, m := range emt.team.Monsters {
 		inTeam[m] = true
 	}

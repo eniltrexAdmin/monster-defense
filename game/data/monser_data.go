@@ -1,6 +1,6 @@
 package data
 
-import "canon-tower-defense/game"
+import "canon-tower-defense/game/monster"
 
 const BeholderMonster string = "beholder"
 const LizardFolk string = "lizard"
@@ -19,152 +19,130 @@ const Tengu string = "tengu"
 const SlimeBoss string = "slimeBoss"
 const AncientDragon string = "ancientDragon"
 
-func SlimeTemplate() game.MonsterTemplate {
-	return game.MonsterTemplate{
+func SlimeTemplate() monster.Template {
+	return monster.Template{
 		Name:         Slime,
-		HealthPoints: game.HP(1),
-		Attack:       game.Attack(1),
-		CostMoney:    1,
-		RewardMoney:  1,
-		Movement:     game.NewStraightMovement(1),
+		HealthPoints: monster.HP(1),
+		Attack:       monster.Attack(1),
 	}
 }
 
-func SerpentFlyTemplate() game.MonsterTemplate {
-	return game.MonsterTemplate{
+func SerpentFlyTemplate() monster.Template {
+	return monster.Template{
 		Name:         SerpentFly,
-		HealthPoints: game.HP(2),
-		Attack:       game.Attack(1),
-		Movement:     game.NewStraightMovement(1),
+		HealthPoints: monster.HP(2),
+		Attack:       monster.Attack(1),
 	}
 }
 
-func BeholderTemplate() game.MonsterTemplate {
-	return game.MonsterTemplate{
+func BeholderTemplate() monster.Template {
+	return monster.Template{
 		Name:         BeholderMonster,
-		HealthPoints: game.HP(3),
-		Attack:       game.Attack(1),
-		Movement:     game.NewStraightMovement(1),
+		HealthPoints: monster.HP(3),
+		Attack:       monster.Attack(1),
 	}
 }
 
-func LizardFolkTemplate() game.MonsterTemplate {
-	return game.MonsterTemplate{
+func LizardFolkTemplate() monster.Template {
+	return monster.Template{
 		Name:         LizardFolk,
-		HealthPoints: game.HP(5),
-		Attack:       game.Attack(2),
-		Movement:     game.NewStraightMovement(1),
+		HealthPoints: monster.HP(5),
+		Attack:       monster.Attack(2),
 	}
 }
 
-func MedusaTemplate() game.MonsterTemplate {
-	return game.MonsterTemplate{
+func MedusaTemplate() monster.Template {
+	return monster.Template{
 		Name:         Medusa,
-		HealthPoints: game.HP(6),
-		Attack:       game.Attack(3),
-		CostMoney:    6,
-		RewardMoney:  3,
-		Movement:     game.NewStraightMovement(1),
+		HealthPoints: monster.HP(6),
+		Attack:       monster.Attack(3),
 	}
 }
 
-func PurpleWormTemplate() game.MonsterTemplate {
-	return game.MonsterTemplate{
+func PurpleWormTemplate() monster.Template {
+	return monster.Template{
 		Name:         PurpleWormName,
-		HealthPoints: game.HP(15),
-		Attack:       game.Attack(4),
-		Movement:     game.NewStraightMovement(1),
+		HealthPoints: monster.HP(15),
+		Attack:       monster.Attack(4),
 	}
 }
 
-func DragonTemplate() game.MonsterTemplate {
-	return game.MonsterTemplate{
+func DragonTemplate() monster.Template {
+	return monster.Template{
 		Name:         Dragon,
-		HealthPoints: game.HP(150),
-		Attack:       game.Attack(30),
-		Movement:     game.NewStraightMovement(1),
+		HealthPoints: monster.HP(150),
+		Attack:       monster.Attack(30),
 	}
 }
 
-func DjinnTemplate() game.MonsterTemplate {
-	return game.MonsterTemplate{
+func DjinnTemplate() monster.Template {
+	return monster.Template{
 		Name:         Djinn,
-		HealthPoints: game.HP(20),
-		Attack:       game.Attack(8),
-		CostMoney:    20,
-		RewardMoney:  8,
-		Movement:     game.NewStraightMovement(1),
+		HealthPoints: monster.HP(20),
+		Attack:       monster.Attack(8),
 	}
 }
 
-func DeathKnightTemplate() game.MonsterTemplate {
-	return game.MonsterTemplate{
+func DeathKnightTemplate() monster.Template {
+	return monster.Template{
 		Name:         DeathKnight,
-		HealthPoints: game.HP(20),
-		Attack:       game.Attack(10),
-		Movement:     game.NewStraightMovement(1),
+		HealthPoints: monster.HP(20),
+		Attack:       monster.Attack(10),
 	}
 }
 
-func FrostGianTemplate() game.MonsterTemplate {
-	return game.MonsterTemplate{
+func FrostGianTemplate() monster.Template {
+	return monster.Template{
 		Name:         FrostGiant,
-		HealthPoints: game.HP(50),
-		Attack:       game.Attack(7),
-		Movement:     game.NewStraightMovement(1),
+		HealthPoints: monster.HP(50),
+		Attack:       monster.Attack(7),
 	}
 }
 
-func OniTemplate(m *game.ZigZagMovement) game.MonsterTemplate {
-	return game.MonsterTemplate{
+func OniTemplate() monster.Template {
+	return monster.Template{
 		Name:         Oni,
-		HealthPoints: game.HP(35),
-		Attack:       game.Attack(4),
-		Movement:     m,
+		HealthPoints: monster.HP(35),
+		Attack:       monster.Attack(4),
 	}
 }
 
-func OwlBearTemplate(m *game.ZigZagMovement) game.MonsterTemplate {
-	return game.MonsterTemplate{
+func OwlBearTemplate() monster.Template {
+	return monster.Template{
 		Name:         OwlBear,
-		HealthPoints: game.HP(15),
-		Attack:       game.Attack(3),
-		Movement:     m,
+		HealthPoints: monster.HP(15),
+		Attack:       monster.Attack(3),
 	}
 }
 
-func SamuraiTemplate() game.MonsterTemplate {
-	return game.MonsterTemplate{
+func SamuraiTemplate() monster.Template {
+	return monster.Template{
 		Name:         Samurai,
-		HealthPoints: game.HP(70),
-		Attack:       game.Attack(3),
-		Movement:     game.NewStraightMovement(1),
+		HealthPoints: monster.HP(70),
+		Attack:       monster.Attack(3),
 	}
 }
 
-func TenguTemplate(m *game.ZigZagMovement) game.MonsterTemplate {
-	return game.MonsterTemplate{
+func TenguTemplate() monster.Template {
+	return monster.Template{
 		Name:         Tengu,
-		HealthPoints: game.HP(5),
-		Attack:       game.Attack(2),
-		Movement:     m,
+		HealthPoints: monster.HP(5),
+		Attack:       monster.Attack(2),
 	}
 }
 
-func FastSlime() game.MonsterTemplate {
-	return game.MonsterTemplate{
+func FastSlime() monster.Template {
+	return monster.Template{
 		Name:         SlimeBoss,
-		HealthPoints: game.HP(1),
-		Attack:       game.Attack(1),
-		Movement:     game.NewStraightMovement(2),
+		HealthPoints: monster.HP(1),
+		Attack:       monster.Attack(1),
 	}
 }
 
-func AncientDragonTemplate() game.MonsterTemplate {
-	return game.MonsterTemplate{
+func AncientDragonTemplate() monster.Template {
+	return monster.Template{
 		Name:         AncientDragon,
-		HealthPoints: game.HP(300),
-		Attack:       game.Attack(20),
-		Movement:     game.NewStraightMovement(1),
+		HealthPoints: monster.HP(300),
+		Attack:       monster.Attack(20),
 	}
 }

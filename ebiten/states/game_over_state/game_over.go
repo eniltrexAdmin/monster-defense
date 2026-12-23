@@ -3,12 +3,13 @@ package game_over_state
 import (
 	"canon-tower-defense/ebiten/constants"
 	"canon-tower-defense/ebiten/ebiten_sound"
+	"canon-tower-defense/ebiten/ebiten_sprite"
 	"canon-tower-defense/ebiten/states"
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_monster"
 	"fmt"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/hajimehoshi/ebiten/v2/text"
 	"golang.org/x/image/font/basicfont"
 )
@@ -31,11 +32,9 @@ func (s *GameOverState) Debug() string {
 func (s *GameOverState) Update(stack *states.StateStack, keys []ebiten.Key) error {
 	s.ebitenMonsterTeam.Update()
 
-	var justPressedTouchIDs []ebiten.TouchID
-	justPressedTouchIDs = inpututil.AppendJustPressedTouchIDs(justPressedTouchIDs)
-	touchJustPressed := len(justPressedTouchIDs) > 0
+	_, pressed := ebiten_sprite.EbitenStrokeStarted()
 
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) || touchJustPressed {
+	if pressed {
 		st := stack.StateFactory.Create(states.LevelSelectionStateName, stack)
 		stack.Pop()
 		stack.Pop()

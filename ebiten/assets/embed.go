@@ -4,11 +4,10 @@ import (
 	_ "embed"
 )
 
+// Level selection
+
 //go:embed logo.png
 var LogoPng []byte
-
-//go:embed buildings.png
-var Buildings []byte
 
 //go:embed money.png
 var money []byte
@@ -22,17 +21,13 @@ var buttonPressed []byte
 //go:embed "ui/button_selected.png"
 var buttonSelected []byte
 
-//go:embed canon_deck/regular_canon.png
-var RegularCanon []byte
+// Battle State
 
-//go:embed canon_deck/canon_placement.png
-var CanonPedestal []byte
+//go:embed buildings.png
+var Buildings []byte
 
-//go:embed canon_deck/Rocket_108.png
-var Bullet []byte
-
-//go:embed "background/moving_platform_H.png"
-var Highland []byte
+//go:embed battle_state/arrow_up_sign.png
+var PlaySign []byte
 
 // Monsters:
 
@@ -227,9 +222,6 @@ var SelectSound []byte
 
 //go:embed "ui/hover_level.wav"
 var LevelHoverSound []byte
-
-//go:embed "canon_deck/fire_canon.wav"
-var FireCanon []byte
 
 //go:embed "monsters/sounds/monster_hit.wav"
 var MonsterHitSound []byte

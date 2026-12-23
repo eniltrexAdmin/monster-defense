@@ -1,6 +1,9 @@
-package game
+package session
 
-import "fmt"
+import (
+	"canon-tower-defense/game/monster"
+	"fmt"
+)
 
 // PlayerPool is the monsters the player can deploy in a level.
 // A slice keeps the order the level defines (the order they're shown in).
@@ -10,11 +13,11 @@ type PlayerPool struct {
 }
 
 type AvailableMonsters struct {
-	template    MonsterTemplate
+	template    monster.Template
 	totalNumber int
 }
 
-func (am AvailableMonsters) Template() MonsterTemplate {
+func (am AvailableMonsters) Template() monster.Template {
 	return am.template
 }
 
@@ -29,7 +32,7 @@ func NewPlayerPool() PlayerPool {
 }
 
 // AddMonsters adds n monsters of a template. Adding a template already in the pool adds to its count.
-func (pp *PlayerPool) AddMonsters(t MonsterTemplate, n int) {
+func (pp *PlayerPool) AddMonsters(t monster.Template, n int) {
 	if am := pp.find(t.Name); am != nil {
 		am.totalNumber += n
 		return
@@ -50,7 +53,7 @@ func (pp *PlayerPool) find(name string) *AvailableMonsters {
 	return nil
 }
 
-func (pp *PlayerPool) checkAvailable(name string) error {
+func (pp *PlayerPool) CheckAvailable(name string) error {
 	am := pp.find(name)
 	if am == nil {
 		return fmt.Errorf("monster %s is not in the pool", name)
@@ -61,7 +64,6 @@ func (pp *PlayerPool) checkAvailable(name string) error {
 	return nil
 }
 
-// take removes one monster from the pool. Call checkAvailable first.
-func (pp *PlayerPool) take(name string) {
+func (pp *PlayerPool) Take(name string) {
 	pp.find(name).totalNumber--
 }

@@ -2,12 +2,13 @@ package ebiten_monster
 
 import (
 	"canon-tower-defense/ebiten/gui_helpers"
-	"canon-tower-defense/game"
+	"canon-tower-defense/game/monster"
 	"fmt"
-	"github.com/hajimehoshi/ebiten/v2"
-	"golang.org/x/image/font/basicfont"
 	"image"
 	"image/color"
+
+	"github.com/hajimehoshi/ebiten/v2"
+	"golang.org/x/image/font/basicfont"
 )
 
 const (
@@ -24,7 +25,7 @@ type DamageText struct {
 	alpha float64
 }
 
-func NewDamageText(damage game.HP, at image.Rectangle) *DamageText {
+func NewDamageText(damage monster.HP, at image.Rectangle) *DamageText {
 	return &DamageText{
 		label: fmt.Sprintf("-%d", damage),
 		x:     float64(at.Max.X),

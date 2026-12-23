@@ -2,7 +2,9 @@ package ebiten_pool
 
 import (
 	"canon-tower-defense/ebiten/ebiten_sprite"
-	"canon-tower-defense/game"
+	"canon-tower-defense/game/monster"
+	"canon-tower-defense/game/session"
+
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
@@ -21,7 +23,7 @@ type EbitenPlayerPool struct {
 	dragged *poolEntry
 }
 
-func NewEbitenPlayerPool(pool *game.PlayerPool) *EbitenPlayerPool {
+func NewEbitenPlayerPool(pool *session.PlayerPool) *EbitenPlayerPool {
 	entries := make([]*poolEntry, 0, len(pool.AvailableMonsters))
 	for i := range pool.AvailableMonsters {
 		home := ebiten_sprite.ScreenCoordinate{
@@ -59,9 +61,9 @@ func (ep *EbitenPlayerPool) Dragging() (x, y int, dragging bool) {
 }
 
 // Dropped returns the template of the dragged monster on the frame it's released.
-func (ep *EbitenPlayerPool) Dropped() (template game.MonsterTemplate, x, y int, dropped bool) {
+func (ep *EbitenPlayerPool) Dropped() (template monster.Template, x, y int, dropped bool) {
 	if ep.dragged == nil || !ep.dragged.stroke.IsJustReleased() {
-		return game.MonsterTemplate{}, 0, 0, false
+		return monster.Template{}, 0, 0, false
 	}
 	return ep.dragged.template(), ep.dragged.lastX, ep.dragged.lastY, true
 }

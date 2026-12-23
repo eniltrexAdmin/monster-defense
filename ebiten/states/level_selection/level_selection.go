@@ -11,13 +11,11 @@ import (
 	"image"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
 type LevelSelection struct {
 	sesPointer *session.Session
 	levels     []*Level
-	touchIDs   []ebiten.TouchID
 	shop       ebiten_sprite.EbitenSprite
 	mc         shared.MoneyCounter
 }
@@ -47,21 +45,20 @@ func (p LevelSelection) Update(stack *states.StateStack, keys []ebiten.Key) erro
 		level.Update(x, y)
 	}
 
-	var selectedLevel *Level
+	stroke, pressed := ebiten_sprite.EbitenStrokeStarted()
+	if !pressed {
+		return nil
+	}
+	x, y = stroke.CurrentPosition()
 
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-		selectedLevel = p.GetSelectedLevel(x, y)
-	}
-	p.touchIDs = inpututil.AppendJustPressedTouchIDs(p.touchIDs[:0])
-	for _, id := range p.touchIDs {
-		x, y = ebiten.TouchPosition(id)
-		selectedLevel = p.GetSelectedLevel(ebiten.TouchPosition(id))
-	}
-	if selectedLevel != nil {
+	if selectedLevel := p.GetSelectedLevel(x, y); selectedLevel != nil {
 		ebiten_sound.Play(ebiten_sound.SelectLevel)
 		GoBattle(stack, selectedLevel.LevelNumber)
+		return nil
 	}
-
+	if p.shopSelected(x, y) {
+		GoShop(stack)
+	}
 	return nil
 }
 
@@ -74,9 +71,18 @@ func (p LevelSelection) GetSelectedLevel(xInt, yInt int) *Level {
 	return nil
 }
 
+func (p LevelSelection) shopSelected(xInt, yInt int) bool {
+	return p.shop.InBounds(xInt, yInt)
+}
+
 func GoBattle(stack *states.StateStack, level int) {
 	bs := stack.StateFactory.Create(states.BattleStateName, level)
 	stack.Switch(bs)
+}
+
+func GoShop(stack *states.StateStack) {
+	bs := stack.StateFactory.Create(states.ShopStateName)
+	stack.Push(bs)
 }
 
 func (p LevelSelection) Draw(screen *ebiten.Image) {

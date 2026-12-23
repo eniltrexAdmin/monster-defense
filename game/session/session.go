@@ -1,24 +1,26 @@
 package session
 
-import "canon-tower-defense/game"
+const InitialMoney Money = 10
 
-const InitialMoney game.Money = 10
+type Money int
+
+const TotalLevels int = 4
 
 type Session struct {
 	CompletedLevels []bool
-	CurrentMoney    game.Money
-	PlayerMonsters  game.PlayerPool
+	CurrentMoney    Money
+	PlayerMonsters  PlayerPool
 }
 
 func NewSession(totalLevels int) Session {
 	return Session{
 		CompletedLevels: make([]bool, totalLevels),
 		CurrentMoney:    InitialMoney,
-		PlayerMonsters:  game.NewPlayerPool(),
+		PlayerMonsters:  NewPlayerPool(),
 	}
 }
 
-func (s *Session) CompleteLevel(level int, moneyEarned game.Money) {
+func (s *Session) CompleteLevel(level int, moneyEarned Money) {
 	if level >= 0 && level < len(s.CompletedLevels) {
 		s.CompletedLevels[level] = true
 	}

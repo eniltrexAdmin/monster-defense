@@ -1,13 +1,11 @@
-package game
+package battle
 
 import (
 	"canon-tower-defense/debug"
+	"canon-tower-defense/game/monster"
+	"canon-tower-defense/game/session"
 )
 
-type HP int64
-type Attack int64
-
-// Side says which team a monster fights for. It decides the direction its rows advance.
 type Side uint8
 
 const (
@@ -23,22 +21,13 @@ func (s Side) rowDirection() BattleGroundRow {
 	return -1
 }
 
-type MonsterTemplate struct {
-	Name         string
-	HealthPoints HP
-	Attack       Attack
-	Movement     BattleGroundMovement
-	CostMoney    Money
-	RewardMoney  Money
-}
-
 type Monster struct {
 	Name              string
 	Side              Side
-	MaxLife           HP
-	HealthPoints      HP
-	Attack            Attack
-	MoneyReward       Money
+	MaxLife           monster.HP
+	HealthPoints      monster.HP
+	Attack            monster.Attack
+	MoneyReward       session.Money
 	Movement          BattleGroundMovement
 	CurrentColumn     BattleGroundColumn
 	CurrentRow        BattleGroundRow
@@ -46,17 +35,15 @@ type Monster struct {
 	hitHistory        map[Turn]MonsterHit
 }
 
-// newMonster builds a monster from a template. It is not on the battleground
-// until Battleground.place puts it there.
-func newMonster(side Side, m MonsterTemplate) *Monster {
+func newMonster(side Side, m monster.Template, mvmnt BattleGroundMovement, reward session.Money) *Monster {
 	return &Monster{
 		Name:         m.Name,
 		Side:         side,
 		MaxLife:      m.HealthPoints,
 		HealthPoints: m.HealthPoints,
 		Attack:       m.Attack,
-		MoneyReward:  m.RewardMoney,
-		Movement:     m.Movement,
+		MoneyReward:  reward,
+		Movement:     mvmnt,
 		hitHistory:   make(map[Turn]MonsterHit),
 	}
 }
@@ -87,7 +74,7 @@ func (m *Monster) Hit(attacker *Monster, turn Turn) bool {
 	if _, exists := m.hitHistory[turn]; exists {
 		return false
 	}
-	damage := HP(attacker.Attack)
+	damage := monster.HP(attacker.Attack)
 	m.HealthPoints -= damage
 	m.hitHistory[turn] = MonsterHit{
 		Damage: damage,
@@ -97,7 +84,7 @@ func (m *Monster) Hit(attacker *Monster, turn Turn) bool {
 }
 
 type MonsterHit struct {
-	Damage HP
+	Damage monster.HP
 	Turn   Turn
 }
 

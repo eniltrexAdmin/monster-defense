@@ -4,7 +4,8 @@ import (
 	"canon-tower-defense/debug"
 	"canon-tower-defense/ebiten/ebiten_sound"
 	"canon-tower-defense/ebiten/ebiten_sprite"
-	"canon-tower-defense/game"
+	"canon-tower-defense/game/battle"
+	"canon-tower-defense/game/monster"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
@@ -33,7 +34,7 @@ type EbitenMonsterState interface {
 
 type EbitenMonster struct {
 	state             EbitenMonsterState
-	monster           *game.Monster
+	monster           *battle.Monster
 	layout            BoardLayout
 	sprite            *ebiten_sprite.EbitenAnimatedSprite
 	animationsSprites EbitenMonsterAnimationsSprites
@@ -42,7 +43,7 @@ type EbitenMonster struct {
 	damageText        *DamageText // nil when there's nothing to show
 }
 
-func NewEbitenMonster(monster *game.Monster, layout BoardLayout) *EbitenMonster {
+func NewEbitenMonster(monster *battle.Monster, layout BoardLayout) *EbitenMonster {
 	c := &EbitenMonster{
 		monster:           monster,
 		layout:            layout,
@@ -61,7 +62,7 @@ func NewEbitenMonster(monster *game.Monster, layout BoardLayout) *EbitenMonster 
 
 // facing: enemies walk down the screen, the player team walks up.
 func (e *EbitenMonster) facing() int {
-	if e.monster.Side == game.PlayerSide {
+	if e.monster.Side == battle.PlayerSide {
 		return ebiten_sprite.FacingUp
 	}
 	return ebiten_sprite.FacingDown
@@ -115,7 +116,7 @@ func (e *EbitenMonster) Attack() {
 }
 
 // Hit plays the hit animation once, updates the life line and shows the damage taken; then idles or dies.
-func (e *EbitenMonster) Hit(damage game.HP, killed bool) {
+func (e *EbitenMonster) Hit(damage monster.HP, killed bool) {
 	e.damageText = NewDamageText(damage, e.sprite.GetRectangle())
 	e.setState(NewMonsterHitState(e, killed))
 }
