@@ -6,16 +6,16 @@ import (
 	"canon-tower-defense/ebiten/states/battle_state"
 	"canon-tower-defense/ebiten/states/level_selection"
 	"canon-tower-defense/ebiten/states/shop"
-	"canon-tower-defense/game/session"
+	"canon-tower-defense/game/campaign"
 	"fmt"
 )
 
 type CanonTowerDefenseStaticStateFactory struct {
-	sessPointer *session.Session
+	sessPointer *campaign.Session
 	images      assets.Images
 }
 
-func NewCanonTowerDefenseStaticStateFactory(sesPointer *session.Session, images assets.Images) CanonTowerDefenseStaticStateFactory {
+func NewCanonTowerDefenseStaticStateFactory(sesPointer *campaign.Session, images assets.Images) CanonTowerDefenseStaticStateFactory {
 	return CanonTowerDefenseStaticStateFactory{sessPointer: sesPointer, images: images}
 }
 

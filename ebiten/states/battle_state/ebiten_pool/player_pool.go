@@ -2,8 +2,8 @@ package ebiten_pool
 
 import (
 	"canon-tower-defense/ebiten/ebiten_sprite"
+	"canon-tower-defense/game/campaign"
 	"canon-tower-defense/game/monster"
-	"canon-tower-defense/game/session"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
@@ -23,7 +23,7 @@ type EbitenPlayerPool struct {
 	dragged *poolEntry
 }
 
-func NewEbitenPlayerPool(pool *session.PlayerPool) *EbitenPlayerPool {
+func NewEbitenPlayerPool(pool *campaign.PlayerPool) *EbitenPlayerPool {
 	entries := make([]*poolEntry, 0, len(pool.AvailableMonsters))
 	for i := range pool.AvailableMonsters {
 		home := ebiten_sprite.ScreenCoordinate{

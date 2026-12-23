@@ -13,9 +13,9 @@ import (
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_pool"
 	"canon-tower-defense/ebiten/states/shared"
 	"canon-tower-defense/game/battle"
+	"canon-tower-defense/game/campaign"
 	"canon-tower-defense/game/data"
 	"canon-tower-defense/game/monster"
-	"canon-tower-defense/game/session"
 	"fmt"
 	"image"
 	"image/color"
@@ -27,7 +27,7 @@ import (
 
 type BattleState struct {
 	game               *battle.CanonTDGame
-	sess               *session.Session
+	sess               *campaign.Session
 	ebitenBattleGround ebiten_background.EbitenBattleGround
 	mc                 shared.MoneyCounter
 	deployZone         ebiten_deploy.DeployZone
@@ -37,7 +37,7 @@ type BattleState struct {
 	playerTeam         *ebiten_monster.EbitenMonsterTeam
 }
 
-func NewBattleState(sesPointer *session.Session, level int, moneyImage *ebiten.Image, buildings *ebiten.Image) *BattleState {
+func NewBattleState(sesPointer *campaign.Session, level int, moneyImage *ebiten.Image, buildings *ebiten.Image) *BattleState {
 	g := battle.Start(data.HardcodedLevelGenerator{}, level, &sesPointer.PlayerMonsters)
 
 	layout := ebiten_monster.NewBoardLayout(g.Battleground)

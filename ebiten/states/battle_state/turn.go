@@ -6,7 +6,7 @@ import (
 	"canon-tower-defense/ebiten/states/game_over_state"
 	"canon-tower-defense/ebiten/states/victory_state"
 	"canon-tower-defense/game/battle"
-	"canon-tower-defense/game/session"
+	"canon-tower-defense/game/campaign"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
@@ -16,14 +16,14 @@ import (
 // Each phase changes the domain and starts the animations; the next one waits until they finish.
 type TurnState struct {
 	game       *battle.CanonTDGame
-	sesPointer *session.Session
+	sesPointer *campaign.Session
 	playerTeam *ebiten_monster.EbitenMonsterTeam
 	enemyTeam  *ebiten_monster.EbitenMonsterTeam
 	phases     []func()
 	next       int
 }
 
-func newTurnState(g *battle.CanonTDGame, ses *session.Session, playerTeam, enemyTeam *ebiten_monster.EbitenMonsterTeam) *TurnState {
+func newTurnState(g *battle.CanonTDGame, ses *campaign.Session, playerTeam, enemyTeam *ebiten_monster.EbitenMonsterTeam) *TurnState {
 	s := &TurnState{
 		game:       g,
 		sesPointer: ses,

@@ -7,21 +7,21 @@ import (
 	"canon-tower-defense/ebiten/ebiten_sprite"
 	"canon-tower-defense/ebiten/states"
 	"canon-tower-defense/ebiten/states/shared"
-	"canon-tower-defense/game/session"
+	"canon-tower-defense/game/campaign"
 	"image"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
 type LevelSelection struct {
-	sesPointer *session.Session
+	sesPointer *campaign.Session
 	levels     []*Level
 	shop       ebiten_sprite.EbitenSprite
 	mc         shared.MoneyCounter
 }
 
 func NewLevelSelection(
-	sesPointer *session.Session,
+	sesPointer *campaign.Session,
 	buildings *ebiten.Image,
 	moneyImage *ebiten.Image,
 	buttonImages assets.ButtonImages) LevelSelection {

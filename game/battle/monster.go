@@ -2,8 +2,8 @@ package battle
 
 import (
 	"canon-tower-defense/debug"
+	"canon-tower-defense/game/campaign"
 	"canon-tower-defense/game/monster"
-	"canon-tower-defense/game/session"
 )
 
 type Side uint8
@@ -27,7 +27,7 @@ type Monster struct {
 	MaxLife           monster.HP
 	HealthPoints      monster.HP
 	Attack            monster.Attack
-	MoneyReward       session.Money
+	MoneyReward       campaign.Money
 	Movement          BattleGroundMovement
 	CurrentColumn     BattleGroundColumn
 	CurrentRow        BattleGroundRow
@@ -35,7 +35,7 @@ type Monster struct {
 	hitHistory        map[Turn]MonsterHit
 }
 
-func newMonster(side Side, m monster.Template, mvmnt BattleGroundMovement, reward session.Money) *Monster {
+func newMonster(side Side, m monster.Template, mvmnt BattleGroundMovement, reward campaign.Money) *Monster {
 	return &Monster{
 		Name:         m.Name,
 		Side:         side,

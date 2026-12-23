@@ -4,18 +4,18 @@ import (
 	"canon-tower-defense/ebiten/ebiten_sprite"
 	"canon-tower-defense/ebiten/states"
 	"canon-tower-defense/ebiten/states/shared"
-	"canon-tower-defense/game/session"
+	"canon-tower-defense/game/campaign"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
 type Shop struct {
-	sesPointer *session.Session
+	sesPointer *campaign.Session
 	mc         shared.MoneyCounter
 }
 
 func NewShop(
-	sesPointer *session.Session,
+	sesPointer *campaign.Session,
 	moneyImage *ebiten.Image) Shop {
 	state := Shop{
 		sesPointer: sesPointer,

@@ -2,8 +2,8 @@ package battle
 
 import (
 	"canon-tower-defense/debug"
+	"canon-tower-defense/game/campaign"
 	"canon-tower-defense/game/monster"
-	"canon-tower-defense/game/session"
 	"fmt"
 )
 
@@ -25,12 +25,12 @@ type CanonTDGame struct {
 	level        int
 	Battleground *Battleground
 	EnemyTeam    MonsterTeam
-	PlayerPool   *session.PlayerPool
+	PlayerPool   *campaign.PlayerPool
 	PlayerTeam   MonsterTeam
 	Turns        []UserActions
 	turn         Turn
 	phase        Phase
-	MoneyEarned  session.Money
+	MoneyEarned  campaign.Money
 }
 
 type LevelGenerator interface {
@@ -38,7 +38,7 @@ type LevelGenerator interface {
 	DefaultMovement(t monster.Template, bg *Battleground) BattleGroundMovement
 }
 
-func Start(lg LevelGenerator, level int, pp *session.PlayerPool) CanonTDGame {
+func Start(lg LevelGenerator, level int, pp *campaign.PlayerPool) CanonTDGame {
 	bg, enemies := lg.Generate(level)
 
 	return CanonTDGame{

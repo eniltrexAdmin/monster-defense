@@ -1,4 +1,4 @@
-package session
+package campaign
 
 import (
 	"canon-tower-defense/game/monster"

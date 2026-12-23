@@ -1,4 +1,4 @@
-package session
+package campaign
 
 const InitialMoney Money = 10
 

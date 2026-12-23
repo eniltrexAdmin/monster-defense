@@ -1,8 +1,8 @@
 package battle
 
 import (
+	"canon-tower-defense/game/campaign"
 	"canon-tower-defense/game/monster"
-	"canon-tower-defense/game/session"
 	"sort"
 )
 
@@ -56,7 +56,7 @@ func (mt *MonsterTeam) Deploy(column BattleGroundColumn, t monster.Template, mov
 
 // AddEnemy is for level data: an enemy worth `reward` money when the player kills it.
 // It panics if used on the player team, or if the position is wrong.
-func (mt *MonsterTeam) AddEnemy(indexRow, indexColumn int, t monster.Template, movement BattleGroundMovement, reward session.Money) {
+func (mt *MonsterTeam) AddEnemy(indexRow, indexColumn int, t monster.Template, movement BattleGroundMovement, reward campaign.Money) {
 	if mt.Side != EnemySide {
 		panic("AddEnemy on the player team")
 	}
@@ -67,7 +67,7 @@ func (mt *MonsterTeam) AddEnemy(indexRow, indexColumn int, t monster.Template, m
 
 // add puts a new monster of this team on the battleground.
 // It fails if the position is out of the board or already taken by any monster.
-func (mt *MonsterTeam) add(indexRow, indexColumn int, t monster.Template, movement BattleGroundMovement, reward session.Money) error {
+func (mt *MonsterTeam) add(indexRow, indexColumn int, t monster.Template, movement BattleGroundMovement, reward campaign.Money) error {
 	p := Position{Row: BattleGroundRow(indexRow), Column: BattleGroundColumn(indexColumn)}
 	if err := mt.Battleground.checkDeployPosition(mt.Side, p); err != nil {
 		return err

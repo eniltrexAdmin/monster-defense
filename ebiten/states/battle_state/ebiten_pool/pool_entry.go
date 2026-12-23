@@ -4,8 +4,8 @@ import (
 	"canon-tower-defense/ebiten/ebiten_sprite"
 	"canon-tower-defense/ebiten/gui_helpers"
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_monster"
+	"canon-tower-defense/game/campaign"
 	"canon-tower-defense/game/monster"
-	"canon-tower-defense/game/session"
 	"fmt"
 	"image"
 	"image/color"
@@ -18,7 +18,7 @@ const unavailableAlpha float32 = 0.3
 
 // poolEntry is one monster type of the pool: its idle animation, draggable, and how many are left.
 type poolEntry struct {
-	pool   *session.PlayerPool
+	pool   *campaign.PlayerPool
 	index  int
 	home   ebiten_sprite.ScreenCoordinate
 	sprite *ebiten_sprite.EbitenAnimatedSprite
@@ -27,7 +27,7 @@ type poolEntry struct {
 	lastX, lastY int
 }
 
-func newPoolEntry(pool *session.PlayerPool, index int, home ebiten_sprite.ScreenCoordinate) *poolEntry {
+func newPoolEntry(pool *campaign.PlayerPool, index int, home ebiten_sprite.ScreenCoordinate) *poolEntry {
 	am := pool.AvailableMonsters[index]
 	images := ebiten_monster.LoadMonsterImagesByName(am.Template().Name)
 	sprite := ebiten_sprite.NewFromCentralPoint(home.X, home.Y, images.Idle, 1, 0.1)
