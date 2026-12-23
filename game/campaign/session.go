@@ -26,3 +26,13 @@ func (s *Session) CompleteLevel(level int, moneyEarned Money) {
 	}
 	s.CurrentMoney = s.CurrentMoney + moneyEarned
 }
+
+func (s *Session) HighestCompletedLevel() int {
+	hlc := 0
+	for _, completed := range s.CompletedLevels {
+		if completed {
+			hlc = hlc + 1
+		}
+	}
+	return hlc
+}

@@ -14,6 +14,7 @@ type Images struct {
 	Buildings *ebiten.Image
 	Money     *ebiten.Image
 	Button    ButtonImages
+	Box       *ebiten.Image
 }
 
 // ButtonImages are the three looks of a button.
@@ -32,6 +33,7 @@ func LoadImages() Images {
 			Pressed:  DecodeImage(buttonPressed),
 			Selected: DecodeImage(buttonSelected),
 		},
+		Box: DecodeImage(backgroundBox),
 	}
 }
 

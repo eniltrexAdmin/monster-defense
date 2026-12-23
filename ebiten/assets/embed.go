@@ -21,6 +21,9 @@ var buttonPressed []byte
 //go:embed "ui/button_selected.png"
 var buttonSelected []byte
 
+//go:embed "ui/background_box.png"
+var backgroundBox []byte
+
 // Battle State
 
 //go:embed buildings.png
