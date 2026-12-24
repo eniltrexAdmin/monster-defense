@@ -21,14 +21,22 @@ type TurnState struct {
 	enemyTeam  *ebiten_monster.EbitenMonsterTeam
 	phases     []func()
 	next       int
+	onFinished func()
 }
 
-func newTurnState(g *battle.CanonTDGame, ses *campaign.Session, playerTeam, enemyTeam *ebiten_monster.EbitenMonsterTeam) *TurnState {
+func newTurnState(
+	g *battle.CanonTDGame,
+	ses *campaign.Session,
+	playerTeam,
+	enemyTeam *ebiten_monster.EbitenMonsterTeam,
+	onFinished func(),
+	) *TurnState {
 	s := &TurnState{
 		game:       g,
 		sesPointer: ses,
 		playerTeam: playerTeam,
 		enemyTeam:  enemyTeam,
+		onFinished: onFinished,
 	}
 	s.phases = []func(){
 		func() {
@@ -84,7 +92,7 @@ func (s *TurnState) Update(stack *states.StateStack, keys []ebiten.Key) error {
 	}
 
 	if s.next == len(s.phases) {
-		// turn finished, back to the player's action.
+		s.onFinished()
 		stack.Pop()
 		return nil
 	}

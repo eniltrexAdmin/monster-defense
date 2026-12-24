@@ -21,7 +21,7 @@ func NewFromCentralPointScaleImage(
 	centralX, centralY float64,
 	image *ebiten.Image,
 	expectedWidth float64,
-) EbitenSprite {
+) *EbitenSprite {
 	imgWidth := image.Bounds().Dx()
 	imgHeight := image.Bounds().Dy()
 
@@ -33,7 +33,7 @@ func NewFromCentralPointScaleImage(
 	posX := centralX - newWidth/2
 	posY := centralY - newHeight/2
 
-	return EbitenSprite{
+	return &EbitenSprite{
 		PosX:       posX,
 		PosY:       posY,
 		width:      newWidth,
@@ -66,33 +66,16 @@ func NewFromTopLeftCornerScaleImage(
 	}
 }
 
-func NewStaticFromCentralPoint(
-	centralX, centralY float64,
-	image *ebiten.Image,
-) EbitenSprite {
-	imgWidth := float64(image.Bounds().Dx())
-	imgHeight := float64(image.Bounds().Dy())
-
-	posX := centralX - imgWidth/2
-	posY := centralY - imgHeight/2
-
-	return EbitenSprite{
-		PosX:       posX,
-		PosY:       posY,
-		width:      imgWidth,
-		height:     imgHeight,
-		Image:      image,
-		imageScale: 1,
-	}
+func (b *EbitenSprite) SetImage(img *ebiten.Image) {
+	b.Image = img
+	b.imageScale = b.width / float64(img.Bounds().Dx())
 }
 
-func (b EbitenSprite) InBounds(xInt, yInt int) bool {
-	x := float64(xInt)
-	y := float64(yInt)
-	return x >= b.PosX && x <= b.PosX+b.width && y >= b.PosY && y <= b.PosY+b.height
+func (b *EbitenSprite) InBounds(p image.Point) bool {
+	return p.In(b.GetRectangle())
 }
 
-func (b EbitenSprite) GetRectangle() image.Rectangle {
+func (b *EbitenSprite) GetRectangle() image.Rectangle {
 	x := int(b.PosX)
 	y := int(b.PosY)
 	width := int(b.width)
@@ -100,7 +83,7 @@ func (b EbitenSprite) GetRectangle() image.Rectangle {
 	return image.Rect(x, y, x+width, y+height)
 }
 
-func (b EbitenSprite) Draw(screen *ebiten.Image) {
+func (b *EbitenSprite) Draw(screen *ebiten.Image) {
 	if b.Image == nil {
 		vector.DrawFilledRect(screen,
 			float32(b.PosX),
@@ -117,7 +100,7 @@ func (b EbitenSprite) Draw(screen *ebiten.Image) {
 	}
 }
 
-func (b EbitenSprite) DrawDebug(screen *ebiten.Image) {
+func (b *EbitenSprite) DrawDebug(screen *ebiten.Image) {
 	if b.Image != nil {
 		op := ebiten.DrawImageOptions{}
 		op.GeoM.Scale(b.imageScale, b.imageScale)

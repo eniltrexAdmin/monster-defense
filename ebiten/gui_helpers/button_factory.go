@@ -8,6 +8,9 @@ import (
 const buttonTextScale float64 = 1.5
 const ButtonAspectRatio float64 = 3
 
+const backWidth = 120.0
+const backHeight = backWidth / ButtonAspectRatio
+
 type ButtonFactory struct {
 	images assets.ButtonImages
 }
@@ -24,5 +27,13 @@ func (bf *ButtonFactory) NewButton(x, y float64, label string, expectedWidth flo
 		sprite: ebiten_sprite.NewFromTopLeftCornerScaleImage(x, y, bf.images.Normal, expectedWidth),
 		images: bf.images,
 		label:  label,
+	}
+}
+
+func (bf *ButtonFactory) NewBackButton(x, y float64) *Button {
+	return &Button{
+		sprite: ebiten_sprite.NewFromTopLeftCornerScaleImage(x, y, bf.images.Normal, backWidth),
+		images: bf.images,
+		label:  "BACK",
 	}
 }

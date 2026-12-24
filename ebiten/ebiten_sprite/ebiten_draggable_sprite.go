@@ -1,5 +1,7 @@
 package ebiten_sprite
 
+import "image"
+
 type EbitenDraggableSprite struct {
 	initialPlacementX, initialPlacementY float64
 	dragIniX, dragIniY                   float64
@@ -9,7 +11,7 @@ type EbitenDraggableSprite struct {
 }
 
 type Stroke interface {
-	CurrentPosition() (x, y int)
+	CurrentPosition() image.Point
 	DragDelta() (x, y float64)
 	IsJustReleased() bool
 }
@@ -27,8 +29,8 @@ func NewFromSprite(sprite EbitenSprite) *EbitenDraggableSprite {
 }
 
 func (ds *EbitenDraggableSprite) StrokeStart(st Stroke) {
-	x, y := st.CurrentPosition()
-	if ds.EbitenSprite.InBounds(x, y) {
+	p := st.CurrentPosition()
+	if ds.EbitenSprite.InBounds(p) {
 		ds.CurrentStroke = st
 		ds.IsDragged = true
 		return

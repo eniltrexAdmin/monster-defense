@@ -40,39 +40,39 @@ func (p LevelSelection) Debug() string {
 }
 
 func (p LevelSelection) Update(stack *states.StateStack, keys []ebiten.Key) error {
-	x, y := ebiten.CursorPosition()
+	cp := ebiten_sprite.CursorPoint()
 	for _, level := range p.levels {
-		level.Update(x, y)
+		level.Update(cp)
 	}
 
 	stroke, pressed := ebiten_sprite.EbitenStrokeStarted()
 	if !pressed {
 		return nil
 	}
-	x, y = stroke.CurrentPosition()
+	point := stroke.CurrentPosition()
 
-	if selectedLevel := p.GetSelectedLevel(x, y); selectedLevel != nil {
+	if selectedLevel := p.GetSelectedLevel(cp); selectedLevel != nil {
 		ebiten_sound.Play(ebiten_sound.SelectLevel)
 		GoBattle(stack, selectedLevel.LevelNumber)
 		return nil
 	}
-	if p.shopSelected(x, y) {
+	if p.shopSelected(point) {
 		GoShop(stack)
 	}
 	return nil
 }
 
-func (p LevelSelection) GetSelectedLevel(xInt, yInt int) *Level {
+func (p LevelSelection) GetSelectedLevel(point image.Point) *Level {
 	for _, level := range p.levels {
-		if level.enabled && level.InBounds(xInt, yInt) {
+		if level.enabled && level.InBounds(point) {
 			return level
 		}
 	}
 	return nil
 }
 
-func (p LevelSelection) shopSelected(xInt, yInt int) bool {
-	return p.shop.InBounds(xInt, yInt)
+func (p LevelSelection) shopSelected(po image.Point) bool {
+	return p.shop.InBounds(po)
 }
 
 func GoBattle(stack *states.StateStack, level int) {

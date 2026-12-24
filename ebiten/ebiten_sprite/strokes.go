@@ -1,6 +1,8 @@
 package ebiten_sprite
 
 import (
+	"image"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
@@ -31,8 +33,12 @@ func newMouseStroke() MouseStroke {
 	}
 }
 
-func (m MouseStroke) CurrentPosition() (x, y int) {
-	return ebiten.CursorPosition()
+func (m MouseStroke) CurrentPosition() image.Point {
+	return image.Pt(ebiten.CursorPosition())
+}
+
+func CursorPoint() image.Point {
+	return image.Pt(ebiten.CursorPosition())
 }
 
 func (m MouseStroke) DragDelta() (x, y float64) {
@@ -60,8 +66,8 @@ func newTouchStroke(ID ebiten.TouchID) TouchStroke {
 	}
 }
 
-func (t TouchStroke) CurrentPosition() (x, y int) {
-	return ebiten.TouchPosition(t.ID)
+func (t TouchStroke) CurrentPosition() image.Point {
+	return image.Pt(ebiten.TouchPosition(t.ID))
 }
 
 func (t TouchStroke) DragDelta() (x, y float64) {

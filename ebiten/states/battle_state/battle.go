@@ -31,27 +31,34 @@ type BattleState struct {
 	ebitenBattleGround ebiten_background.EbitenBattleGround
 	mc                 shared.MoneyCounter
 	deployZone         ebiten_deploy.DeployZone
+	backButton         *gui_helpers.Button
 	playerPool         *ebiten_pool.EbitenPlayerPool
 	playButton         ebiten_pool.PlayButton
 	enemyTeam          *ebiten_monster.EbitenMonsterTeam
 	playerTeam         *ebiten_monster.EbitenMonsterTeam
 }
 
-func NewBattleState(sesPointer *campaign.Session, level int, moneyImage *ebiten.Image, buildings *ebiten.Image) *BattleState {
+func NewBattleState(
+	sesPointer *campaign.Session,
+	level int, moneyImage *ebiten.Image,
+	buildings *ebiten.Image,
+	buttonFactory *gui_helpers.ButtonFactory) *BattleState {
 	g := battle.Start(data.HardcodedLevelGenerator{}, level, &sesPointer.PlayerMonsters)
 
 	layout := ebiten_monster.NewBoardLayout(g.Battleground)
 
-	playSign := assets.DecodeImage(assets.PlaySign)
+	playButtonNormal := assets.DecodeImage(assets.AttackButton)
+	playButtonPressed := assets.DecodeImage(assets.AttackPressed)
 
 	return &BattleState{
 		game:               &g,
 		sess:               sesPointer,
 		mc:                 shared.NewMoneyCounter(moneyImage),
+		backButton:         buttonFactory.NewBackButton(20, constants.ScreenHeight-50),
 		ebitenBattleGround: ebiten_background.NewEbitenBattleGround(g.Battleground, buildings),
 		deployZone:         ebiten_deploy.NewDeployZone(g.Battleground, buildings),
 		playerPool:         ebiten_pool.NewEbitenPlayerPool(g.PlayerPool),
-		playButton:         ebiten_pool.NewPlayButton(playSign),
+		playButton:         ebiten_pool.NewPlayButton(playButtonNormal, playButtonPressed),
 		enemyTeam:          ebiten_monster.NewEbitenMonsterTeam(&g.EnemyTeam, layout),
 		playerTeam:         ebiten_monster.NewEbitenMonsterTeam(&g.PlayerTeam, layout),
 	}
@@ -72,25 +79,40 @@ func (s *BattleState) Update(stack *states.StateStack, keys []ebiten.Key) error 
 			s.play(stack)
 			return nil
 		}
+
+		if s.backButton.Contains(st.CurrentPosition()) {
+			goBack(stack)
+			return nil
+		}
 		s.playerPool.StrokeStart(st)
 	}
 
 	s.playerPool.Update()
 
-	x, y, dragging := s.playerPool.Dragging()
-	s.deployZone.Highlight(x, y, dragging)
+	point, dragging := s.playerPool.Dragging()
+	if dragging {
+		s.deployZone.Highlight(point)
+	} else {
+		s.deployZone.ClearHighlight()
+	}
 
-	if template, x, y, dropped := s.playerPool.Dropped(); dropped {
-		s.deploy(template, x, y)
+	if template, point, dropped := s.playerPool.Dropped(); dropped {
+		s.deploy(template, point)
 		s.playerPool.ReleaseDrag()
-		s.deployZone.Highlight(0, 0, false)
+		s.deployZone.ClearHighlight()
 	}
 
 	return nil
 }
 
-func (s *BattleState) deploy(template monster.Template, x, y int) {
-	column, onSquare := s.deployZone.ColumnAt(x, y)
+func goBack(stack *states.StateStack) {
+	st := stack.StateFactory.Create(states.LevelSelectionStateName, stack)
+	stack.Pop()
+	stack.Switch(st)
+}
+
+func (s *BattleState) deploy(template monster.Template, p image.Point) {
+	column, onSquare := s.deployZone.ColumnAt(p)
 	if !onSquare {
 		return
 	}
@@ -103,9 +125,10 @@ func (s *BattleState) deploy(template monster.Template, x, y int) {
 
 func (s *BattleState) play(stack *states.StateStack) {
 	s.playerPool.ReleaseDrag()
-	s.deployZone.Highlight(0, 0, false)
+	s.deployZone.ClearHighlight()
 	s.game.EndPlayerAction()
-	stack.Push(newTurnState(s.game, s.sess, s.playerTeam, s.enemyTeam))
+	s.playButton.SetAutomaticPhase()
+	stack.Push(newTurnState(s.game, s.sess, s.playerTeam, s.enemyTeam, s.playButton.SetPlayingPhase))
 }
 
 func (s *BattleState) Draw(screen *ebiten.Image) {
@@ -117,7 +140,7 @@ func (s *BattleState) Draw(screen *ebiten.Image) {
 	s.enemyTeam.Draw(screen)
 	s.playerPool.Draw(screen)
 	s.mc.Draw(screen, s.sess.CurrentMoney+s.game.MoneyEarned)
-
+	s.backButton.Draw(screen)
 	s.drawLevelNumber(screen)
 }
 

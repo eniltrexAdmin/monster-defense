@@ -4,6 +4,7 @@ import (
 	"canon-tower-defense/ebiten/ebiten_sprite"
 	"canon-tower-defense/game/campaign"
 	"canon-tower-defense/game/monster"
+	"image"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
@@ -52,20 +53,18 @@ func (ep *EbitenPlayerPool) Update() {
 	}
 }
 
-// Dragging reports whether a monster is being dragged and where the pointer is.
-func (ep *EbitenPlayerPool) Dragging() (x, y int, dragging bool) {
+func (ep *EbitenPlayerPool) Dragging() (p image.Point, dragging bool) {
 	if ep.dragged == nil {
-		return 0, 0, false
+		return image.Point{}, false
 	}
-	return ep.dragged.lastX, ep.dragged.lastY, true
+	return ep.dragged.lastPoint, true
 }
 
-// Dropped returns the template of the dragged monster on the frame it's released.
-func (ep *EbitenPlayerPool) Dropped() (template monster.Template, x, y int, dropped bool) {
+func (ep *EbitenPlayerPool) Dropped() (template monster.Template, point image.Point, dropped bool) {
 	if ep.dragged == nil || !ep.dragged.stroke.IsJustReleased() {
-		return monster.Template{}, 0, 0, false
+		return monster.Template{}, image.Point{}, false
 	}
-	return ep.dragged.template(), ep.dragged.lastX, ep.dragged.lastY, true
+	return ep.dragged.template(), ep.dragged.lastPoint, true
 }
 
 // ReleaseDrag sends the dragged monster back to the pool.

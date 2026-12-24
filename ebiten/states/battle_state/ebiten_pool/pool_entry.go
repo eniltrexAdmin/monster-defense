@@ -23,8 +23,8 @@ type poolEntry struct {
 	home   ebiten_sprite.ScreenCoordinate
 	sprite *ebiten_sprite.EbitenAnimatedSprite
 
-	stroke       ebiten_sprite.Stroke
-	lastX, lastY int
+	stroke    ebiten_sprite.Stroke
+	lastPoint image.Point
 }
 
 func newPoolEntry(pool *campaign.PlayerPool, index int, home ebiten_sprite.ScreenCoordinate) *poolEntry {
@@ -50,12 +50,12 @@ func (pe *poolEntry) available() int {
 
 // startDrag grabs the monster if the stroke started on it and there's one left.
 func (pe *poolEntry) startDrag(st ebiten_sprite.Stroke) bool {
-	x, y := st.CurrentPosition()
-	if pe.available() <= 0 || !image.Pt(x, y).In(pe.sprite.GetRectangle()) {
+	p := st.CurrentPosition()
+	if pe.available() <= 0 || !p.In(pe.sprite.GetRectangle()) {
 		return false
 	}
 	pe.stroke = st
-	pe.lastX, pe.lastY = x, y
+	pe.lastPoint = p
 	return true
 }
 
@@ -66,7 +66,7 @@ func (pe *poolEntry) update() {
 	}
 	// a released touch has no position anymore: keep the last one known.
 	if !pe.stroke.IsJustReleased() {
-		pe.lastX, pe.lastY = pe.stroke.CurrentPosition()
+		pe.lastPoint = pe.stroke.CurrentPosition()
 	}
 	dx, dy := pe.stroke.DragDelta()
 	if !pe.stroke.IsJustReleased() {

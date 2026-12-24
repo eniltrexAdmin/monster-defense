@@ -23,9 +23,6 @@ const (
 	offerHeight     = 110
 	offerGap        = 10
 
-	backWidth  = 120.0
-	backHeight = backWidth / gui_helpers.ButtonAspectRatio
-
 	titleScale = 3
 )
 
@@ -63,9 +60,8 @@ func NewShop(
 		box: boxFactory.NewBox(image.Rect(
 			boxMargin, boxMargin,
 			constants.ScreenWidth-boxMargin, boxBottom)),
-		back: buttonFactory.NewButton(
-			listMargin, float64(boxBottom)-listMargin/2-backHeight, "BACK", backWidth),
-		mc: shared.NewMoneyCounter(moneyImage),
+		back: buttonFactory.NewBackButton(listMargin, float64(boxBottom)-40.0),
+		mc:   shared.NewMoneyCounter(moneyImage),
 	}
 }
 
@@ -82,7 +78,7 @@ func (s *Shop) Update(stack *states.StateStack, keys []ebiten.Key) error {
 	if !pressed {
 		return nil
 	}
-	p := image.Pt(stroke.CurrentPosition())
+	p := stroke.CurrentPosition()
 
 	if s.back.Contains(p) {
 		stack.Pop()

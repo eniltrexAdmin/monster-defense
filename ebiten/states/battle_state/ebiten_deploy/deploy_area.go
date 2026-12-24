@@ -10,7 +10,7 @@ import (
 
 // deployArea is one square at the bottom where the player will place a monster.
 type deployArea struct {
-	sprite      ebiten_sprite.EbitenSprite
+	sprite      *ebiten_sprite.EbitenSprite
 	normal      *ebiten.Image
 	highlighted *ebiten.Image
 }
@@ -30,9 +30,9 @@ func (d *deployArea) GetRectangle() image.Rectangle {
 
 func (d *deployArea) setHighlighted(highlighted bool) {
 	if highlighted {
-		d.sprite.Image = d.highlighted
+		d.sprite.SetImage(d.highlighted)
 	} else {
-		d.sprite.Image = d.normal
+		d.sprite.SetImage(d.normal)
 	}
 }
 

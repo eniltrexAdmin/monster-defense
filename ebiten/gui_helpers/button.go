@@ -21,7 +21,7 @@ type Button struct {
 }
 
 func (b *Button) Contains(p image.Point) bool {
-	return b.sprite.InBounds(p.X, p.Y)
+	return b.sprite.InBounds(p)
 }
 
 func (b *Button) SetPressed(pressed bool) {

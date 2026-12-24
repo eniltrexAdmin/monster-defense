@@ -56,7 +56,7 @@ func getLevel(params ...any) int {
 }
 
 func (sgs CanonTowerDefenseStaticStateFactory) battleState(level int) states.State {
-	return battle_state.NewBattleState(sgs.sessPointer, level, sgs.images.Money, sgs.images.Buildings)
+	return battle_state.NewBattleState(sgs.sessPointer, level, sgs.images.Money, sgs.images.Buildings, sgs.buttonFactory)
 }
 
 func (sgs CanonTowerDefenseStaticStateFactory) levelSelection() states.State {

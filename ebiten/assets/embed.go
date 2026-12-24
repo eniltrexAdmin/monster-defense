@@ -24,13 +24,24 @@ var buttonSelected []byte
 //go:embed "ui/background_box.png"
 var backgroundBox []byte
 
+// Shop
+
+//go:embed "shop/price_banner.png"
+var priceBanner []byte
+
+//go:embed "shop/offer_bg.png"
+var offerBackground []byte
+
 // Battle State
 
 //go:embed buildings.png
 var Buildings []byte
 
-//go:embed battle_state/arrow_up_sign.png
-var PlaySign []byte
+//go:embed battle_state/attack_button_normal.png
+var AttackButton []byte
+
+//go:embed battle_state/attack_button_pressed.png
+var AttackPressed []byte
 
 // Monsters:
 

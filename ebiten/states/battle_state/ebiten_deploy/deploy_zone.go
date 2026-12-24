@@ -101,17 +101,23 @@ func (dz *DeployZone) Draw(screen *ebiten.Image) {
 }
 
 // ColumnAt returns the column of the square under the point, if any.
-func (dz *DeployZone) ColumnAt(x, y int) (battle.BattleGroundColumn, bool) {
+func (dz *DeployZone) ColumnAt(p image.Point) (battle.BattleGroundColumn, bool) {
 	for column, area := range dz.areas {
-		if image.Pt(x, y).In(area.GetRectangle()) {
+		if p.In(area.GetRectangle()) {
 			return battle.BattleGroundColumn(column), true
 		}
 	}
 	return 0, false
 }
 
-func (dz *DeployZone) Highlight(x, y int, dragging bool) {
+func (dz *DeployZone) Highlight(p image.Point) {
 	for _, area := range dz.areas {
-		area.setHighlighted(dragging && image.Pt(x, y).In(area.GetRectangle()))
+		area.setHighlighted(p.In(area.GetRectangle()))
+	}
+}
+
+func (dz *DeployZone) ClearHighlight() {
+	for _, area := range dz.areas {
+		area.setHighlighted(false)
 	}
 }

@@ -82,7 +82,7 @@ func (o *ebitenShopOffer) contains(p image.Point) bool {
 }
 
 func (o *ebitenShopOffer) update() {
-	o.hover = image.Pt(ebiten.CursorPosition()).In(o.rect)
+	o.hover = ebiten_sprite.CursorPoint().In(o.rect)
 	o.currentSprite().Update()
 }
 

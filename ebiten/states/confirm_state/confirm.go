@@ -71,7 +71,7 @@ func (c *ConfirmState) Update(stack *states.StateStack, keys []ebiten.Key) error
 	if !pressed {
 		return nil
 	}
-	p := image.Pt(stroke.CurrentPosition())
+	p := stroke.CurrentPosition()
 
 	switch {
 	case c.yes.Contains(p):

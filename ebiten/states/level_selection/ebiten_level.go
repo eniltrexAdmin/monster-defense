@@ -52,16 +52,16 @@ func NewEbitenLevel(levelNumber int, completed bool, bf *gui_helpers.ButtonFacto
 	}
 }
 
-func (l *Level) InBounds(x, y int) bool {
-	return l.button.Contains(image.Pt(x, y))
+func (l *Level) InBounds(p image.Point) bool {
+	return l.button.Contains(p)
 }
 
 // Update plays the hover sound when the mouse comes over the level.
-func (l *Level) Update(x, y int) {
+func (l *Level) Update(p image.Point) {
 	if !l.enabled {
 		return
 	}
-	inBounds := l.InBounds(x, y)
+	inBounds := l.InBounds(p)
 	if inBounds && !l.hover {
 		ebiten_sound.Play(ebiten_sound.HoverLevel)
 	}
