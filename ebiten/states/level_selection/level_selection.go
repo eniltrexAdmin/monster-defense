@@ -1,10 +1,10 @@
 package level_selection
 
 import (
-	"canon-tower-defense/ebiten/assets"
 	"canon-tower-defense/ebiten/constants"
 	"canon-tower-defense/ebiten/ebiten_sound"
 	"canon-tower-defense/ebiten/ebiten_sprite"
+	"canon-tower-defense/ebiten/gui_helpers"
 	"canon-tower-defense/ebiten/states"
 	"canon-tower-defense/ebiten/states/shared"
 	"canon-tower-defense/game/campaign"
@@ -24,10 +24,10 @@ func NewLevelSelection(
 	sesPointer *campaign.Session,
 	buildings *ebiten.Image,
 	moneyImage *ebiten.Image,
-	buttonImages assets.ButtonImages) LevelSelection {
+	bf *gui_helpers.ButtonFactory) LevelSelection {
 	state := LevelSelection{
 		sesPointer: sesPointer,
-		levels:     NewLevelSet(sesPointer.CompletedLevels, buttonImages),
+		levels:     NewLevelSet(sesPointer.CompletedLevels, bf),
 		shop:       newShopSprite(buildings),
 		mc:         shared.NewMoneyCounter(moneyImage),
 	}
@@ -94,17 +94,14 @@ func (p LevelSelection) Draw(screen *ebiten.Image) {
 }
 
 func newShopSprite(buildings *ebiten.Image) ebiten_sprite.EbitenSprite {
-	var shopScale = 1.5
-	var shopMargin float64 = 25
-
-	var shopRect = image.Rect(64, 1784, 96, 1824)
-
+	const shopWidth = 50.0
+	const shopMargin = 15.0
+	shopRect := image.Rect(64, 1784, 96, 1824)
 	shopImage := buildings.SubImage(shopRect).(*ebiten.Image)
 
-	width := float64(shopRect.Dx()) * shopScale
-	height := float64(shopRect.Dy()) * shopScale
-	x := shopMargin
-	y := float64(constants.ScreenHeight) - height - shopMargin
-
-	return ebiten_sprite.NewEbitenSprite(x, y, width, height, shopImage, shopScale)
+	// The sprite is 32x40, so at 50 wide it is 62.5 tall.
+	shopHeight := shopWidth * float64(shopRect.Dy()) / float64(shopRect.Dx())
+	x := 45.0
+	y := float64(constants.ScreenHeight) - shopMargin - shopHeight
+	return ebiten_sprite.NewFromTopLeftCornerScaleImage(x, y, shopImage, shopWidth)
 }

@@ -1,7 +1,6 @@
 package shop
 
 import (
-	"canon-tower-defense/ebiten/assets"
 	"canon-tower-defense/ebiten/constants"
 	"canon-tower-defense/ebiten/ebiten_sprite"
 	"canon-tower-defense/ebiten/gui_helpers"
@@ -17,10 +16,15 @@ import (
 )
 
 const (
-	listMargin  = 20  // left/right margin of the list
-	listTop     = 80  // the title goes above
-	offerHeight = 100 // height of each row
-	offerGap    = 10
+	boxMargin       = 20 // screen left around the box
+	boxBottomMargin = 60 // leaves room below for the money counter
+	listMargin      = 40 // offers and BACK start inside the box frame
+	listTop         = 80 // the title goes above
+	offerHeight     = 110
+	offerGap        = 10
+
+	backWidth  = 120.0
+	backHeight = backWidth / gui_helpers.ButtonAspectRatio
 
 	titleScale = 3
 )
@@ -39,8 +43,8 @@ func NewShop(
 	session *campaign.Session,
 	catalog campaign.ShopCatalog,
 	moneyImage *ebiten.Image,
-	box gui_helpers.Box,
-	buttonImages assets.ButtonImages,
+	boxFactory *gui_helpers.BoxFactory,
+	buttonFactory *gui_helpers.ButtonFactory,
 ) *Shop {
 	unlocked := catalog.UnlockedOffers(session.HighestCompletedLevel())
 
@@ -48,17 +52,20 @@ func NewShop(
 	for i, offer := range unlocked {
 		top := listTop + i*(offerHeight+offerGap)
 		rect := image.Rect(listMargin, top, constants.ScreenWidth-listMargin, top+offerHeight)
-		offers = append(offers, newEbitenShopOffer(offer, rect))
+		offers = append(offers, newEbitenShopOffer(offer, rect, buttonFactory))
 	}
 
-	_, backHeight := gui_helpers.ButtonSize(buttonImages)
-	backTop := constants.ScreenHeight - listMargin - backHeight
+	boxBottom := constants.ScreenHeight - boxBottomMargin
+
 	return &Shop{
 		session: session,
 		offers:  offers,
-		box:     box,
-		back:    gui_helpers.NewButton(buttonImages, listMargin, backTop, "BACK"),
-		mc:      shared.NewMoneyCounter(moneyImage),
+		box: boxFactory.NewBox(image.Rect(
+			boxMargin, boxMargin,
+			constants.ScreenWidth-boxMargin, boxBottom)),
+		back: buttonFactory.NewButton(
+			listMargin, float64(boxBottom)-listMargin/2-backHeight, "BACK", backWidth),
+		mc: shared.NewMoneyCounter(moneyImage),
 	}
 }
 
@@ -109,11 +116,12 @@ func (s *Shop) owned(name string) int {
 }
 
 func (s *Shop) Draw(screen *ebiten.Image) {
-	title := image.Rect(0, 0, constants.ScreenWidth, listTop)
+	s.box.Draw(screen)
+	title := image.Rect(0, 0, constants.ScreenWidth, listTop+40)
 	gui_helpers.DrawTextCentered(screen, "SHOP", basicfont.Face7x13, titleScale, title, color.White)
 
 	for _, offer := range s.offers {
-		offer.draw(screen, s.box, s.owned(offer.offer.Template.Name))
+		offer.draw(screen, s.owned(offer.offer.Template.Name))
 	}
 
 	s.back.Draw(screen)

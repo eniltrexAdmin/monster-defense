@@ -13,21 +13,19 @@ import (
 	"fmt"
 )
 
-// The frame of background_box.png, in pixels: adjust it to the real image.
-const boxBorder = 16
-const boxScale = 1
-
 type CanonTowerDefenseStaticStateFactory struct {
-	sessPointer *campaign.Session
-	images      assets.Images
-	box         gui_helpers.Box
+	sessPointer   *campaign.Session
+	images        assets.Images
+	boxFactory    *gui_helpers.BoxFactory
+	buttonFactory *gui_helpers.ButtonFactory
 }
 
 func NewCanonTowerDefenseStaticStateFactory(sesPointer *campaign.Session, images assets.Images) CanonTowerDefenseStaticStateFactory {
 	return CanonTowerDefenseStaticStateFactory{
-		sessPointer: sesPointer,
-		images:      images,
-		box:         gui_helpers.NewBox(images.Box, boxBorder, boxScale),
+		sessPointer:   sesPointer,
+		images:        images,
+		boxFactory:    gui_helpers.NewBoxFactory(images.Box),
+		buttonFactory: gui_helpers.NewButtonFactory(images.Button),
 	}
 }
 
@@ -62,11 +60,11 @@ func (sgs CanonTowerDefenseStaticStateFactory) battleState(level int) states.Sta
 }
 
 func (sgs CanonTowerDefenseStaticStateFactory) levelSelection() states.State {
-	return level_selection.NewLevelSelection(sgs.sessPointer, sgs.images.Buildings, sgs.images.Money, sgs.images.Button)
+	return level_selection.NewLevelSelection(sgs.sessPointer, sgs.images.Buildings, sgs.images.Money, sgs.buttonFactory)
 }
 
 func (sgs CanonTowerDefenseStaticStateFactory) shop() states.State {
-	return shop.NewShop(sgs.sessPointer, data.HardcodedShopCatalog{}, sgs.images.Money, sgs.box, sgs.images.Button)
+	return shop.NewShop(sgs.sessPointer, data.HardcodedShopCatalog{}, sgs.images.Money, sgs.boxFactory, sgs.buttonFactory)
 }
 
 func (sgs CanonTowerDefenseStaticStateFactory) confirm(params ...any) states.State {
@@ -81,5 +79,5 @@ func (sgs CanonTowerDefenseStaticStateFactory) confirm(params ...any) states.Sta
 	if !ok {
 		panic(fmt.Errorf("invalid parameter type: onConfirm"))
 	}
-	return confirm_state.NewConfirmState(sgs.box, sgs.images.Button, question, onConfirm)
+	return confirm_state.NewConfirmState(sgs.boxFactory, sgs.buttonFactory, question, onConfirm)
 }

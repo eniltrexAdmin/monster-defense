@@ -26,7 +26,7 @@ var (
 var (
 	// Placeholders: adjust to the real squares in buildings.png. Both must be the same size.
 	deployAreaRect            = image.Rect(126, 1210, 160, 1250)
-	deployAreaHighlightedRect = image.Rect(520, 1220, 550, 1250)
+	deployAreaHighlightedRect = image.Rect(446, 1210, 480, 1250)
 )
 
 // deployGroundColor is the floor inside the fortress walls (#d7d3bd). desert version.

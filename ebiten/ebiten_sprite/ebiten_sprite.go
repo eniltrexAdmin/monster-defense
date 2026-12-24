@@ -1,10 +1,11 @@
 package ebiten_sprite
 
 import (
-	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/vector"
 	"image"
 	"image/color"
+
+	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/vector"
 )
 
 type EbitenSprite struct {
@@ -14,24 +15,6 @@ type EbitenSprite struct {
 	height     float64
 	Image      *ebiten.Image
 	imageScale float64
-}
-
-func NewEbitenSprite(
-	posX float64,
-	posY float64,
-	width float64,
-	height float64,
-	image *ebiten.Image,
-	imageScale float64,
-) EbitenSprite {
-	return EbitenSprite{
-		PosX:       posX,
-		PosY:       posY,
-		width:      width,
-		height:     height,
-		Image:      image,
-		imageScale: imageScale,
-	}
 }
 
 func NewFromCentralPointScaleImage(
@@ -53,6 +36,29 @@ func NewFromCentralPointScaleImage(
 	return EbitenSprite{
 		PosX:       posX,
 		PosY:       posY,
+		width:      newWidth,
+		height:     newHeight,
+		Image:      image,
+		imageScale: imageScale,
+	}
+}
+
+func NewFromTopLeftCornerScaleImage(
+	TopLeftX, TopLeftY float64,
+	image *ebiten.Image,
+	expectedWidth float64,
+) EbitenSprite {
+	imgWidth := image.Bounds().Dx()
+	imgHeight := image.Bounds().Dy()
+
+	imageScale := expectedWidth / float64(imgWidth)
+
+	newWidth := float64(imgWidth) * imageScale
+	newHeight := float64(imgHeight) * imageScale
+
+	return EbitenSprite{
+		PosX:       TopLeftX,
+		PosY:       TopLeftY,
 		width:      newWidth,
 		height:     newHeight,
 		Image:      image,
