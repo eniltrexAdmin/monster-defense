@@ -2,15 +2,11 @@ package shop
 
 import (
 	"canon-tower-defense/ebiten/ebiten_sprite"
-	"canon-tower-defense/ebiten/gui_helpers"
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_monster"
 	"canon-tower-defense/game/campaign"
-	"fmt"
 	"image"
-	"image/color"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"golang.org/x/image/font/basicfont"
 )
 
 const (
@@ -26,12 +22,11 @@ const (
 )
 
 type ebitenShopOffer struct {
-	offer          campaign.ShopOffer
-	idleSprite     *ebiten_sprite.EbitenAnimatedSprite
-	background     ebiten_sprite.EbitenSprite
-	banner         ebiten_sprite.EbitenSprite
-	moneyIcon      ebiten_sprite.EbitenSprite
-	priceLabelArea image.Rectangle
+	offer      campaign.ShopOffer
+	idleSprite *ebiten_sprite.EbitenAnimatedSprite
+	background ebiten_sprite.EbitenSprite
+	banner     ebiten_sprite.EbitenSprite
+	priceLabel priceLabel
 }
 
 func newEbitenShopOffer(
@@ -52,17 +47,12 @@ func newEbitenShopOffer(
 	bannerSprite := ebiten_sprite.NewFromTopLeftCornerScaleImage(
 		centerX-bannerWidth/2, y+offerSize-20, bannerImage, bannerWidth)
 	priceLabelArea := bannerSprite.GetRectangle().Add(image.Pt(0, priceOffsetY))
-	moneyY := float64(priceLabelArea.Min.Y) + (float64(priceLabelArea.Dy())-moneyIconSize)/2
-	moneySprite := ebiten_sprite.NewFromTopLeftCornerScaleImage(
-		centerX-30, moneyY, moneyImage, moneyIconSize)
-
 	return &ebitenShopOffer{
-		offer:          offer,
-		idleSprite:     &idle,
-		background:     backgroundSprite,
-		banner:         bannerSprite,
-		moneyIcon:      moneySprite,
-		priceLabelArea: priceLabelArea,
+		offer:      offer,
+		idleSprite: &idle,
+		background: backgroundSprite,
+		banner:     bannerSprite,
+		priceLabel: newPriceLabel(offer.Price, priceLabelArea, moneyImage, offerTextScale),
 	}
 }
 
@@ -74,7 +64,5 @@ func (o *ebitenShopOffer) draw(screen *ebiten.Image) {
 	o.background.Draw(screen)
 	o.idleSprite.Draw(screen)
 	o.banner.Draw(screen)
-	o.moneyIcon.Draw(screen)
-	gui_helpers.DrawTextCentered(screen, fmt.Sprintf("%d", o.offer.Price),
-		basicfont.Face7x13, offerTextScale, o.priceLabelArea, color.White)
+	o.priceLabel.draw(screen)
 }

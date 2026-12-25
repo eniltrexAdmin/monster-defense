@@ -8,7 +8,6 @@ import (
 	"canon-tower-defense/ebiten/states"
 	"canon-tower-defense/ebiten/states/shared"
 	"canon-tower-defense/game/campaign"
-	"fmt"
 	"image"
 	"image/color"
 
@@ -17,12 +16,12 @@ import (
 )
 
 const (
-	shopBoxMargin       = 20  // screen left around the box
-	boxBottomMargin     = 60  // leaves room below for the money counter
-	shopBoxInnerContent = 40  // offers and BACK start inside the box frame
-	listTop             = 100 // the title goes above
+	shopBoxMargin       = 20
+	boxYMargin          = 60
+	shopBoxInnerContent = 40
+	listTop             = 100
 
-	titleScale = 3
+	titleScale = 2
 )
 
 // Shop lists the monsters the player can buy (the catalog unlocked by the levels won).
@@ -33,8 +32,10 @@ type Shop struct {
 	box           gui_helpers.Box
 	back          *gui_helpers.Button
 	mc            shared.MoneyCounter
+	title         *ebiten_sprite.EbitenSprite
 	boxFactory    *gui_helpers.BoxFactory
 	buttonFactory *gui_helpers.ButtonFactory
+	moneyImage    *ebiten.Image
 }
 
 func NewShop(
@@ -46,7 +47,8 @@ func NewShop(
 ) *Shop {
 	catalogOffers := catalog.Offers(session.HighestCompletedLevel())
 
-	//shopTitleBg := assets.DecodeImage(assets.ShopTitle)
+	shopTitleBg := assets.DecodeImage(assets.ShopTitle)
+	titleSprite := ebiten_sprite.NewFromCentralPointScaleImage(constants.ScreenWidth/2, boxYMargin, shopTitleBg, 120)
 
 	offerBgImage := assets.DecodeImage(assets.OfferBackground)
 	offerTitleImage := assets.DecodeImage(assets.PriceBanner)
@@ -56,7 +58,7 @@ func NewShop(
 		offers = append(offers, newEbitenShopOffer(offer, i, offerBgImage, offerTitleImage, moneyImage))
 	}
 
-	boxBottom := constants.ScreenHeight - boxBottomMargin
+	boxBottom := constants.ScreenHeight - boxYMargin
 
 	return &Shop{
 		session: session,
@@ -66,8 +68,10 @@ func NewShop(
 			constants.ScreenWidth-shopBoxMargin, boxBottom)),
 		back:          buttonFactory.NewBackButton(shopBoxInnerContent, float64(boxBottom)-60.0),
 		mc:            shared.NewMoneyCounter(moneyImage),
+		title:         titleSprite,
 		buttonFactory: buttonFactory,
 		boxFactory:    boxFactory,
+		moneyImage:    moneyImage,
 	}
 }
 
@@ -96,11 +100,12 @@ func (s *Shop) Update(stack *states.StateStack, keys []ebiten.Key) error {
 }
 
 func (s *Shop) confirmBuy(stack *states.StateStack, offer campaign.ShopOffer) {
-	question := fmt.Sprintf("Buy %s for %d?", offer.Template.Name, offer.Price)
 	onConfirm := func() error {
 		return s.session.BuyMonster(offer)
 	}
-	stack.Push(newConfirmState(s.boxFactory, s.buttonFactory, question, onConfirm))
+	stack.Push(newConfirmState(
+		s.boxFactory, s.buttonFactory, s.moneyImage,
+		offer, s.owned(offer.Template.Name), onConfirm))
 }
 
 // owned is how many monsters of that template the player already has.
@@ -115,13 +120,16 @@ func (s *Shop) owned(name string) int {
 
 func (s *Shop) Draw(screen *ebiten.Image) {
 	s.box.Draw(screen)
-	title := image.Rect(0, 0, constants.ScreenWidth, listTop+40)
-	gui_helpers.DrawTextCentered(screen, "SHOP", basicfont.Face7x13, titleScale, title, color.White)
-
+	s.drawTitle(screen)
 	for _, offer := range s.offers {
 		offer.draw(screen)
 	}
 
 	s.back.Draw(screen)
 	s.mc.Draw(screen, s.session.CurrentMoney)
+}
+
+func (s *Shop) drawTitle(screen *ebiten.Image) {
+	s.title.Draw(screen)
+	gui_helpers.DrawTextCentered(screen, "SHOP", basicfont.Face7x13, titleScale, s.title.GetRectangle(), color.White)
 }

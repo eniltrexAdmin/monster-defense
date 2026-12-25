@@ -28,6 +28,10 @@ func (b *Button) SetPressed(pressed bool) {
 	b.pressed = pressed
 }
 
+func (b *Button) Rect() image.Rectangle {
+	return b.sprite.GetRectangle()
+}
+
 // Draw picks the image: hovering wins over pressed, so a completed level still reacts to the mouse.
 // Touch screens have no hover.
 func (b *Button) Draw(screen *ebiten.Image) {
