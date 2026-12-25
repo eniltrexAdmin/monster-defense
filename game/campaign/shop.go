@@ -8,10 +8,11 @@ import (
 type ShopOffer struct {
 	Template monster.Template
 	Price    Money
+	Available bool
 }
 
 type ShopCatalog interface {
-	UnlockedOffers(completedLevel int) []ShopOffer
+	Offers(completedLevel int) []ShopOffer
 }
 
 // BuyMonster pays the offer's price and adds one monster of it to the player pool.

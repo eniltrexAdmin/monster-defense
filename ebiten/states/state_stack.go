@@ -21,7 +21,6 @@ type StateFactory interface {
 const BattleStateName string = "BattleState"
 const LevelSelectionStateName string = "LevelSelectionState"
 const ShopStateName string = "ShopState"
-const ConfirmStateName string = "ConfirmState"
 
 type StateStack struct {
 	states       []State

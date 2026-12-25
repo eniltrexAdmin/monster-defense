@@ -14,92 +14,67 @@ import (
 )
 
 const (
-	offerSpriteWidth = 100 // the left column of the row: monster on top, BUY below
-	offerTextScale   = 1.5
-	buyButtonWidth   = 90.0
-	buyButtonHeight  = buyButtonWidth / gui_helpers.ButtonAspectRatio // 30
-	textLineGap      = 4                                              // space between the name line and the price line
-	buttonGap        = 8                                              // space between the price line and the BUY button
-	spriteOffsetY    = 0                                              // nudges the monster down (positive) or up (negative) from the row's centre
+	offerSize      = 108.0 // 72px image at 2x
+	bannerWidth    = 88.0  // 88px image at 1.5x
+	moneyIconSize  = 24.0
+	offerTextScale = 1
+	priceOffsetY   = -5
+
+	offersPerRow   = 3
+	offerGap       = 20
+	offerRowHeight = offerSize + offerGap*2 // box + banner + space
 )
 
-// ebitenShopOffer is one row of the shop list: the monster's idle animation, its name,
-// how many the player owns, and the price.
 type ebitenShopOffer struct {
-	offer        campaign.ShopOffer
-	rect         image.Rectangle
-	hover        bool
-	idleSprite   *ebiten_sprite.EbitenAnimatedSprite
-	activeSprite *ebiten_sprite.EbitenAnimatedSprite
-	button       *gui_helpers.Button
-	nameArea     image.Rectangle // name and owned, at the sprite's height
-	priceArea    image.Rectangle // price, one line below
+	offer          campaign.ShopOffer
+	idleSprite     *ebiten_sprite.EbitenAnimatedSprite
+	background     ebiten_sprite.EbitenSprite
+	banner         ebiten_sprite.EbitenSprite
+	moneyIcon      ebiten_sprite.EbitenSprite
+	priceLabelArea image.Rectangle
 }
 
-func newEbitenShopOffer(offer campaign.ShopOffer, rect image.Rectangle, bf *gui_helpers.ButtonFactory) *ebitenShopOffer {
-	rowCenterY := rect.Min.Y + rect.Dy()/2
+func newEbitenShopOffer(
+	offer campaign.ShopOffer,
+	order int,
+	backgroundImage, bannerImage, moneyImage *ebiten.Image) *ebitenShopOffer {
 
-	// Left column: the monster, centred on the row.
-	spriteCenterX := float64(rect.Min.X + offerSpriteWidth/2)
-	spriteCenterY := float64(rowCenterY + spriteOffsetY)
+	x := shopBoxInnerContent + float64(order%offersPerRow)*(offerSize+offerGap)
+	y := listTop + float64(order/offersPerRow)*offerRowHeight
+
+	centerX, centerY := x+offerSize/2, y+offerSize/2
 
 	images := ebiten_monster.LoadMonsterImagesByName(offer.Template.Name)
-	idle := ebiten_sprite.NewFromCentralPoint(spriteCenterX, spriteCenterY, images.Idle, 1, 0.1)
+	idle := ebiten_sprite.NewFromCentralPoint(centerX, centerY, images.Idle, 1, 0.1)
 	idle.SetDirectionRow(ebiten_sprite.FacingDown)
-	active := ebiten_sprite.NewFromCentralPoint(spriteCenterX, spriteCenterY, images.Attack, 1, 0.1)
-	active.SetDirectionRow(ebiten_sprite.FacingDown)
 
-	// Right column: name, price and BUY stacked as one block, centred on the row.
-	_, textHeight := gui_helpers.TextSize(basicfont.Face7x13, "Ag")
-	lineHeight := int(textHeight * offerTextScale)
-	blockHeight := lineHeight + textLineGap + lineHeight + buttonGap + int(buyButtonHeight)
-
-	textLeft := rect.Min.X + offerSpriteWidth
-	blockTop := rowCenterY - blockHeight/2
-
-	nameArea := image.Rect(textLeft, blockTop, rect.Max.X, blockTop+lineHeight)
-	priceArea := nameArea.Add(image.Pt(0, lineHeight+textLineGap))
-
-	// The texts are centred horizontally in the right column, so the button is too.
-	columnCenterX := float64(textLeft+rect.Max.X) / 2
-	button := bf.NewButton(
-		columnCenterX-buyButtonWidth/2, float64(priceArea.Max.Y+buttonGap),
-		"BUY", buyButtonWidth)
+	backgroundSprite := ebiten_sprite.NewFromTopLeftCornerScaleImage(x, y, backgroundImage, offerSize)
+	bannerSprite := ebiten_sprite.NewFromTopLeftCornerScaleImage(
+		centerX-bannerWidth/2, y+offerSize-20, bannerImage, bannerWidth)
+	priceLabelArea := bannerSprite.GetRectangle().Add(image.Pt(0, priceOffsetY))
+	moneyY := float64(priceLabelArea.Min.Y) + (float64(priceLabelArea.Dy())-moneyIconSize)/2
+	moneySprite := ebiten_sprite.NewFromTopLeftCornerScaleImage(
+		centerX-30, moneyY, moneyImage, moneyIconSize)
 
 	return &ebitenShopOffer{
-		offer:        offer,
-		rect:         rect,
-		idleSprite:   &idle,
-		activeSprite: &active,
-		button:       button,
-		nameArea:     nameArea,
-		priceArea:    priceArea,
+		offer:          offer,
+		idleSprite:     &idle,
+		background:     backgroundSprite,
+		banner:         bannerSprite,
+		moneyIcon:      moneySprite,
+		priceLabelArea: priceLabelArea,
 	}
 }
 
 func (o *ebitenShopOffer) contains(p image.Point) bool {
-	return o.button.Contains(p)
+	return o.background.InBounds(p) || o.banner.InBounds(p)
 }
 
-func (o *ebitenShopOffer) update() {
-	o.hover = ebiten_sprite.CursorPoint().In(o.rect)
-	o.currentSprite().Update()
-}
-
-func (o *ebitenShopOffer) currentSprite() *ebiten_sprite.EbitenAnimatedSprite {
-	if o.hover {
-		return o.activeSprite
-	}
-	return o.idleSprite
-}
-
-func (o *ebitenShopOffer) draw(screen *ebiten.Image, owned int) {
-	o.currentSprite().Draw(screen)
-
-	label := fmt.Sprintf("%s (owned: %d)", o.offer.Template.Name, owned)
-	gui_helpers.DrawTextCentered(screen, label, basicfont.Face7x13, offerTextScale, o.nameArea, color.White)
-	price := fmt.Sprintf("price: %d", o.offer.Price)
-	gui_helpers.DrawTextCentered(screen, price, basicfont.Face7x13, offerTextScale, o.priceArea, color.White)
-
-	o.button.Draw(screen)
+func (o *ebitenShopOffer) draw(screen *ebiten.Image) {
+	o.background.Draw(screen)
+	o.idleSprite.Draw(screen)
+	o.banner.Draw(screen)
+	o.moneyIcon.Draw(screen)
+	gui_helpers.DrawTextCentered(screen, fmt.Sprintf("%d", o.offer.Price),
+		basicfont.Face7x13, offerTextScale, o.priceLabelArea, color.White)
 }

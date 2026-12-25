@@ -4,15 +4,12 @@ import "canon-tower-defense/game/campaign"
 
 type HardcodedShopCatalog struct{}
 
-// UnlockedOffers returns what the shop sells, given the highest level won (0 if none).
-// Unlocks add up: slimes are always there, medusas once level 2 is won.
-// A level that unlocks nothing just doesn't add an `if`.
-func (h HardcodedShopCatalog) UnlockedOffers(highestCompleted int) []campaign.ShopOffer {
+func (h HardcodedShopCatalog) Offers(highestCompleted int) []campaign.ShopOffer {
 	offers := []campaign.ShopOffer{
-		{Template: SlimeTemplate(), Price: 1},
-	}
-	if highestCompleted >= 2 {
-		offers = append(offers, campaign.ShopOffer{Template: MedusaTemplate(), Price: 6})
+		{Template: SlimeTemplate(), Price: 1, Available: highestCompleted > 0},
+		{Template: MedusaTemplate(), Price: 6, Available: highestCompleted > 1},
+		{Template: DjinnTemplate(), Price: 1, Available: highestCompleted > 1},
+		{Template: DragonTemplate(), Price: 300, Available: highestCompleted > 5},
 	}
 	return offers
 }

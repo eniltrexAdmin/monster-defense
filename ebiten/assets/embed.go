@@ -26,11 +26,14 @@ var backgroundBox []byte
 
 // Shop
 
+//go:embed "shop/shop_title.png"
+var ShopTitle []byte
+
 //go:embed "shop/price_banner.png"
-var priceBanner []byte
+var PriceBanner []byte
 
 //go:embed "shop/offer_bg.png"
-var offerBackground []byte
+var OfferBackground []byte
 
 // Battle State
 

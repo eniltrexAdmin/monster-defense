@@ -1,4 +1,4 @@
-package confirm_state
+package shop
 
 import (
 	"canon-tower-defense/ebiten/constants"
@@ -36,7 +36,7 @@ type ConfirmState struct {
 	yes, no   *gui_helpers.Button
 }
 
-func NewConfirmState(
+func newConfirmState(
 	boxFactory *gui_helpers.BoxFactory,
 	buttonFactory *gui_helpers.ButtonFactory,
 	question string, onConfirm func() error) *ConfirmState {
