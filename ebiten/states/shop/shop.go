@@ -45,7 +45,7 @@ func NewShop(
 	boxFactory *gui_helpers.BoxFactory,
 	buttonFactory *gui_helpers.ButtonFactory,
 ) *Shop {
-	catalogOffers := catalog.Offers(session.HighestCompletedLevel())
+	catalogOffers := catalog.Offers()
 
 	shopTitleBg := assets.DecodeImage(assets.ShopTitle)
 	titleSprite := ebiten_sprite.NewFromCentralPointScaleImage(constants.ScreenWidth/2, boxYMargin, shopTitleBg, 120)
@@ -55,7 +55,9 @@ func NewShop(
 
 	offers := make([]*ebitenShopOffer, 0, len(catalogOffers))
 	for i, offer := range catalogOffers {
-		offers = append(offers, newEbitenShopOffer(offer, i, offerBgImage, offerTitleImage, moneyImage))
+		offers = append(offers,
+			newEbitenShopOffer(offer, i, session.IsUnlocked(offer), offerBgImage, offerTitleImage, moneyImage),
+		)
 	}
 
 	boxBottom := constants.ScreenHeight - boxYMargin
@@ -91,7 +93,7 @@ func (s *Shop) Update(stack *states.StateStack, keys []ebiten.Key) error {
 		return nil
 	}
 	for _, offer := range s.offers {
-		if offer.contains(p) {
+		if offer.contains(p) && s.session.CanBuy(offer.offer) {
 			s.confirmBuy(stack, offer.offer)
 			return nil
 		}
@@ -122,7 +124,7 @@ func (s *Shop) Draw(screen *ebiten.Image) {
 	s.box.Draw(screen)
 	s.drawTitle(screen)
 	for _, offer := range s.offers {
-		offer.draw(screen)
+		offer.draw(screen, s.session.CanAfford(offer.offer))
 	}
 
 	s.back.Draw(screen)

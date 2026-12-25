@@ -2,21 +2,25 @@ package shared
 
 import (
 	"canon-tower-defense/ebiten/constants"
-	"canon-tower-defense/ebiten/gui_helpers"
 	"canon-tower-defense/game/campaign"
-	"fmt"
 	"image"
 	"image/color"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"golang.org/x/image/font/basicfont"
 )
 
 const (
-	moneyIconSize  = 32 // money.png is 32x32
-	moneyTextWidth = 60
-	moneyMargin    = 5
-	moneyTextScale = 1.5
+	counterWidth     = 90
+	counterHeight    = 32
+	counterMargin    = 5
+	counterTextScale = 1.5
+)
+
+var counterArea = image.Rect(
+	constants.ScreenWidth-counterMargin-counterWidth,
+	constants.ScreenHeight-counterMargin-counterHeight,
+	constants.ScreenWidth-counterMargin,
+	constants.ScreenHeight-counterMargin,
 )
 
 type MoneyCounter struct {
@@ -28,17 +32,6 @@ func NewMoneyCounter(icon *ebiten.Image) MoneyCounter {
 }
 
 func (mc MoneyCounter) Draw(screen *ebiten.Image, amount campaign.Money) {
-	textRight := constants.ScreenWidth - moneyMargin
-	textLeft := textRight - moneyTextWidth
-	top := constants.ScreenHeight - moneyMargin*2 - moneyIconSize
-
-	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Translate(float64(textLeft-moneyIconSize+10), float64(top))
-	screen.DrawImage(mc.icon, op)
-
-	area := image.Rect(textLeft, top+3, textRight, top+moneyIconSize)
-	gui_helpers.DrawTextCentered(screen,
-		fmt.Sprintf("%d", amount),
-		basicfont.Face7x13,
-		moneyTextScale, area, color.White)
+	label := NewMoneyLabel(amount, counterArea, mc.icon, counterTextScale)
+	label.Draw(screen, color.White)
 }

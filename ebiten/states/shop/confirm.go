@@ -6,6 +6,7 @@ import (
 	"canon-tower-defense/ebiten/gui_helpers"
 	"canon-tower-defense/ebiten/states"
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_monster"
+	"canon-tower-defense/ebiten/states/shared"
 	"canon-tower-defense/game/campaign"
 	"fmt"
 	"image"
@@ -46,7 +47,7 @@ type ConfirmState struct {
 	owned     string
 	ownedArea image.Rectangle
 	no, yes   *gui_helpers.Button
-	price     priceLabel // drawn on top of the yes button
+	price     shared.MoneyLabel // drawn on top of the yes button
 	onConfirm func() error
 }
 
@@ -92,7 +93,7 @@ func newConfirmState(
 		ownedArea: ownedArea,
 		no:        no,
 		yes:       yes,
-		price:     newPriceLabel(offer.Price, yes.Rect(), moneyImage, priceTextScale),
+		price:     shared.NewMoneyLabel(offer.Price, yes.Rect(), moneyImage, priceTextScale),
 		onConfirm: onConfirm,
 	}
 }
@@ -131,5 +132,5 @@ func (c *ConfirmState) Draw(screen *ebiten.Image) {
 
 	c.yes.Draw(screen)
 	c.no.Draw(screen)
-	c.price.draw(screen)
+	c.price.Draw(screen, color.White)
 }

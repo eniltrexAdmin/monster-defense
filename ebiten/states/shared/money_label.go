@@ -1,4 +1,4 @@
-package shop
+package shared
 
 import (
 	"canon-tower-defense/ebiten/ebiten_sprite"
@@ -17,14 +17,14 @@ const (
 	coinGap  = 4.0 // space between the coin and the number
 )
 
-type priceLabel struct {
+type MoneyLabel struct {
 	coin      ebiten_sprite.EbitenSprite
 	text      string
 	textArea  image.Rectangle
 	textScale float64
 }
 
-func newPriceLabel(price campaign.Money, area image.Rectangle, moneyImage *ebiten.Image, textScale float64) priceLabel {
+func NewMoneyLabel(price campaign.Money, area image.Rectangle, moneyImage *ebiten.Image, textScale float64) MoneyLabel {
 	text := fmt.Sprintf("%d", price)
 	textWidth, _ := gui_helpers.TextSize(basicfont.Face7x13, text)
 	textWidth *= textScale
@@ -33,7 +33,7 @@ func newPriceLabel(price campaign.Money, area image.Rectangle, moneyImage *ebite
 	coinY := float64(area.Min.Y) + (float64(area.Dy())-coinSize)/2
 	textLeft := int(left + coinSize + coinGap)
 
-	return priceLabel{
+	return MoneyLabel{
 		coin:      ebiten_sprite.NewFromTopLeftCornerScaleImage(left, coinY, moneyImage, coinSize),
 		text:      text,
 		textArea:  image.Rect(textLeft, area.Min.Y, textLeft+int(textWidth), area.Max.Y),
@@ -41,7 +41,7 @@ func newPriceLabel(price campaign.Money, area image.Rectangle, moneyImage *ebite
 	}
 }
 
-func (l *priceLabel) draw(screen *ebiten.Image) {
+func (l *MoneyLabel) Draw(screen *ebiten.Image, textColor color.Color) {
 	l.coin.Draw(screen)
-	gui_helpers.DrawTextCentered(screen, l.text, basicfont.Face7x13, l.textScale, l.textArea, color.White)
+	gui_helpers.DrawTextCentered(screen, l.text, basicfont.Face7x13, l.textScale, l.textArea, textColor)
 }
