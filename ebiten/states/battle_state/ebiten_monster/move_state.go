@@ -2,6 +2,7 @@ package ebiten_monster
 
 import (
 	"canon-tower-defense/ebiten/ebiten_sprite"
+
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
@@ -14,7 +15,7 @@ type MonsterMoveState struct {
 }
 
 func NewMonsterMoveState(context *EbitenMonster, destination ebiten_sprite.ScreenCoordinate) *MonsterMoveState {
-	context.setAnimation(context.animationsSprites.Idle, 1, context.sprite.Position())
+	context.setAnimation(context.animationsSprites.Move, 1, context.sprite.Position())
 	return &MonsterMoveState{
 		context:     context,
 		destination: destination,

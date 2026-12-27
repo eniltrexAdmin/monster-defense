@@ -2,11 +2,12 @@ package ebiten_sprite
 
 import (
 	"canon-tower-defense/debug"
-	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/vector"
 	"image"
 	"image/color"
 	"math"
+
+	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/vector"
 )
 
 type ScreenCoordinate struct {
@@ -14,16 +15,24 @@ type ScreenCoordinate struct {
 	Y float64
 }
 
-type AnimatedSprite struct {
+type AnimatedSpriteSheet struct {
 	Image                         *ebiten.Image
 	SubImageWidth, SubImageHeight int
+	Body                          image.Rectangle
 }
 
-func NewAnimatedSprite(i *ebiten.Image, subImageWidth, subImageHeight int) AnimatedSprite {
-	return AnimatedSprite{
+func (a AnimatedSpriteSheet) WithBody(width, height, feetY int) AnimatedSpriteSheet {
+	minX := (a.SubImageWidth - width) / 2
+	a.Body = image.Rect(minX, feetY-height, minX+width, feetY)
+	return a
+}
+
+func NewAnimatedSpriteSheet(i *ebiten.Image, subImageWidth, subImageHeight int) AnimatedSpriteSheet {
+	return AnimatedSpriteSheet{
 		Image:          i,
 		SubImageWidth:  subImageWidth,
 		SubImageHeight: subImageHeight,
+		Body:           image.Rect(0, 0, subImageWidth, subImageHeight),
 	}
 }
 
@@ -33,9 +42,8 @@ func (sc ScreenCoordinate) Equals(sc2 ScreenCoordinate) bool {
 
 type EbitenAnimatedSprite struct {
 	position       *ScreenCoordinate
-	width          float64
-	height         float64
 	Image          *ebiten.Image
+	body           image.Rectangle
 	imageScale     float64
 	subImageWidth  int
 	subImageHeight int
@@ -57,7 +65,7 @@ const (
 
 func NewFromCentralPoint(
 	centralX, centralY float64,
-	sprite AnimatedSprite,
+	sprite AnimatedSpriteSheet,
 	scaleFactor float64,
 	animationSpeed float64,
 ) EbitenAnimatedSprite {
@@ -66,13 +74,9 @@ func NewFromCentralPoint(
 		Y: centralY,
 	}
 
-	intendedWidth := float64(sprite.SubImageWidth) * scaleFactor
-	intendedHeight := float64(sprite.SubImageHeight) * scaleFactor
-
 	return EbitenAnimatedSprite{
 		position:       &cp,
-		width:          intendedWidth,
-		height:         intendedHeight,
+		body:           sprite.Body,
 		Image:          sprite.Image,
 		imageScale:     scaleFactor,
 		subImageWidth:  sprite.SubImageWidth,
@@ -106,23 +110,27 @@ func (e *EbitenAnimatedSprite) SetPosition(c ScreenCoordinate) {
 	*e.position = c
 }
 
+// size is how big the body is on the screen.
+func (e *EbitenAnimatedSprite) size() (float64, float64) {
+	return float64(e.body.Dx()) * e.imageScale, float64(e.body.Dy()) * e.imageScale
+}
+
+// topLeftCorner is where the body starts on the screen.
 func (e *EbitenAnimatedSprite) topLeftCorner() (float64, float64) {
-	posX := e.position.X - e.width/2
-	posY := e.position.Y - e.height/2
-	return posX, posY
+	width, height := e.size()
+	return e.position.X - width/2, e.position.Y - height/2
 }
 
 func (e *EbitenAnimatedSprite) LinkSprite(e2 *EbitenAnimatedSprite) {
 	e.position = e2.position
 }
 
+// GetRectangle is the area the body takes on the screen.
 func (e *EbitenAnimatedSprite) GetRectangle() image.Rectangle {
 	floatX, floatY := e.topLeftCorner()
-	x := int(floatX)
-	y := int(floatY)
-	width := int(e.width)
-	height := int(e.height)
-	return image.Rect(x, y, x+width, y+height)
+	width, height := e.size()
+	x, y := int(floatX), int(floatY)
+	return image.Rect(x, y, x+int(width), y+int(height))
 }
 
 func (e *EbitenAnimatedSprite) Move(destination ScreenCoordinate, movementSpeed float64) {
@@ -146,16 +154,17 @@ func (e *EbitenAnimatedSprite) Update() {
 }
 
 func (e *EbitenAnimatedSprite) Draw(screen *ebiten.Image) {
-	op := ebiten.DrawImageOptions{}
-	op.GeoM.Scale(e.imageScale, e.imageScale)
-	op.GeoM.Translate(e.topLeftCorner())
-	screen.DrawImage(e.Image.SubImage(e.getCurrentSubImage()).(*ebiten.Image), &op)
+	e.DrawWithFade(screen, 1)
 }
 
 func (e *EbitenAnimatedSprite) DrawWithFade(screen *ebiten.Image, alfa float32) {
 	op := ebiten.DrawImageOptions{}
 	op.ColorScale.ScaleAlpha(alfa)
+	// Sheet pixels: make the body's corner the origin, instead of the frame's corner.
+	op.GeoM.Translate(-float64(e.body.Min.X), -float64(e.body.Min.Y))
+	// From sheet pixels to screen pixels.
 	op.GeoM.Scale(e.imageScale, e.imageScale)
+	// Screen: put the body where it goes.
 	op.GeoM.Translate(e.topLeftCorner())
 	screen.DrawImage(e.Image.SubImage(e.getCurrentSubImage()).(*ebiten.Image), &op)
 }
@@ -183,11 +192,8 @@ func (e *EbitenAnimatedSprite) getCurrentSubImage() image.Rectangle {
 
 func (e *EbitenAnimatedSprite) DrawDebug(screen *ebiten.Image) {
 	x, y := e.topLeftCorner()
+	width, height := e.size()
 	vector.DrawFilledRect(screen,
-		float32(x),
-		float32(y),
-		float32(e.width),
-		float32(e.height),
-		e.debugColor,
-		false)
+		float32(x), float32(y), float32(width), float32(height),
+		e.debugColor, false)
 }

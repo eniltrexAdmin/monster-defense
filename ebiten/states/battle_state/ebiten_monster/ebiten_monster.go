@@ -13,10 +13,11 @@ import (
 const animationSpeed = 0.1
 
 type EbitenMonsterAnimationsSprites struct {
-	Idle   ebiten_sprite.AnimatedSprite // also used while moving
-	Hit    ebiten_sprite.AnimatedSprite
-	Dead   ebiten_sprite.AnimatedSprite
-	Attack ebiten_sprite.AnimatedSprite
+	Idle   ebiten_sprite.AnimatedSpriteSheet // also used while moving
+	Move   ebiten_sprite.AnimatedSpriteSheet
+	Hit    ebiten_sprite.AnimatedSpriteSheet
+	Dead   ebiten_sprite.AnimatedSpriteSheet
+	Attack ebiten_sprite.AnimatedSpriteSheet
 }
 
 type EbitenMonsterSoundEffects struct {
@@ -69,7 +70,7 @@ func (e *EbitenMonster) facing() int {
 }
 
 // setAnimation swaps the sprite for another animation, centred at `at`, facing the team's direction.
-func (e *EbitenMonster) setAnimation(a ebiten_sprite.AnimatedSprite, scale float64, at ebiten_sprite.ScreenCoordinate) {
+func (e *EbitenMonster) setAnimation(a ebiten_sprite.AnimatedSpriteSheet, scale float64, at ebiten_sprite.ScreenCoordinate) {
 	sprite := ebiten_sprite.NewFromCentralPoint(at.X, at.Y, a, scale, animationSpeed)
 	sprite.SetDirectionRow(e.facing())
 	e.sprite = &sprite

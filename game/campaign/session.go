@@ -4,8 +4,6 @@ const InitialMoney Money = 10
 
 type Money int
 
-const TotalLevels int = 4
-
 type Session struct {
 	CompletedLevels []bool
 	CurrentMoney    Money

@@ -8,6 +8,7 @@ import (
 	"canon-tower-defense/ebiten/states/presentation_state"
 	"canon-tower-defense/ebiten/states/state_factory"
 	"canon-tower-defense/game/campaign"
+	"canon-tower-defense/game/data"
 	"errors"
 	"log"
 
@@ -21,7 +22,7 @@ type EbitenGame struct {
 }
 
 func NewGame() EbitenGame {
-	sess := campaign.NewSession(campaign.TotalLevels)
+	sess := campaign.NewSession(data.TotalLevels)
 	ebiten_sound.Load()
 
 	factory := state_factory.NewCanonTowerDefenseStaticStateFactory(&sess, assets.LoadImages())
