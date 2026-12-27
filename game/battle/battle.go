@@ -35,7 +35,6 @@ type CanonTDGame struct {
 
 type LevelGenerator interface {
 	Generate(level int) (*Battleground, MonsterTeam)
-	DefaultMovement(t monster.Template, bg *Battleground) MonsterMovement
 }
 
 func Start(lg LevelGenerator, level int, pp *campaign.PlayerPool) CanonTDGame {
@@ -145,7 +144,7 @@ func (g *CanonTDGame) EnemiesDefeated() bool {
 // EnemyReachedBase the player loses when a living enemy walks past row 0.
 func (g *CanonTDGame) EnemyReachedBase() bool {
 	for _, m := range g.EnemyTeam.Monsters {
-		if m.IsAlive() && m.CurrentRow < 0 {
+		if m.IsAlive() && m.CurrentPosition.Row < 0 {
 			return true
 		}
 	}
@@ -153,11 +152,13 @@ func (g *CanonTDGame) EnemyReachedBase() bool {
 }
 
 func (g *CanonTDGame) printBattleGround() {
-	for _, monster := range g.EnemyTeam.Monsters {
-		debug.Printf("enemy %s at row %d column %d, life %d/%d", monster.Name, monster.CurrentRow, monster.CurrentColumn, monster.HealthPoints, monster.MaxLife)
+	for _, m := range g.EnemyTeam.Monsters {
+		debug.Printf("enemy %s at row %d column %d, life %d/%d", m.Name,
+			m.CurrentPosition.Row, m.CurrentPosition.Column, m.HealthPoints, m.MaxLife)
 	}
-	for _, monster := range g.PlayerTeam.Monsters {
-		debug.Printf("player %s at row %d column %d, life %d/%d", monster.Name, monster.CurrentRow, monster.CurrentColumn, monster.HealthPoints, monster.MaxLife)
+	for _, m := range g.PlayerTeam.Monsters {
+		debug.Printf("player %s at row %d column %d, life %d/%d", m.Name,
+			m.CurrentPosition.Row, m.CurrentPosition.Column, m.HealthPoints, m.MaxLife)
 	}
 }
 
