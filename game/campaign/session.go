@@ -18,6 +18,10 @@ func NewSession(totalLevels int) Session {
 	}
 }
 
+func (s *Session) FinishBattle(remaining PlayerPool) {
+	s.PlayerMonsters = remaining
+}
+
 func (s *Session) CompleteLevel(level int, moneyEarned Money) {
 	if level >= 0 && level < len(s.CompletedLevels) {
 		s.CompletedLevels[level] = true

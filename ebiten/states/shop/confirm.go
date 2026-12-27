@@ -1,6 +1,7 @@
 package shop
 
 import (
+	"canon-tower-defense/ebiten/assets"
 	"canon-tower-defense/ebiten/constants"
 	"canon-tower-defense/ebiten/ebiten_sprite"
 	"canon-tower-defense/ebiten/gui_helpers"
@@ -22,43 +23,52 @@ const (
 	dialogHeight  = 240
 	dialogPadding = 20 // space inside the frame
 
-	nameHeight  = 24
-	ownedHeight = 20
-	ownedGap    = 10 // space between "owned" and the buttons
+	nameHeight     = 24
+	statHeight     = 24
+	quantityHeight = 36 // also the size of the "-" and "+" squares
+	rowGap         = 10
 
 	confirmButtonWidth  = 105.0
 	confirmButtonHeight = confirmButtonWidth / gui_helpers.ButtonAspectRatio // 35
 
-	nameTextScale  = 2
-	ownedTextScale = 1.5
-	priceTextScale = 1.5
+	statIconSize = 32.0
+
+	nameTextScale   = 2
+	dialogTextScale = 1.5
+	stepTextScale   = 2
 )
 
-var overlayColor = color.RGBA{A: 160} // darkens the state below
+var (
+	overlayColor     = color.RGBA{A: 160} // darkens the state below
+	stepEnabledColor = color.White
+	stepBlockedColor = color.Gray{Y: 120}
+)
 
 // ConfirmState is a modal: pushed on top of another state, it asks a question with YES and NO.
 // YES runs onConfirm: if it fails, the error is shown with an OK button instead.
 // Closing pops it, back to the state below (which is still drawn underneath).
 type ConfirmState struct {
-	box       gui_helpers.Box
-	name      string
-	nameArea  image.Rectangle
-	sprite    ebiten_sprite.EbitenAnimatedSprite
-	owned     string
-	ownedArea image.Rectangle
-	no, yes   *gui_helpers.Button
-	price     shared.MoneyLabel // drawn on top of the yes button
-	onConfirm func() error
+	session      *campaign.Session
+	offer        campaign.ShopOffer
+	quantity     int
+	box          gui_helpers.Box
+	nameArea     image.Rectangle
+	sprite       ebiten_sprite.EbitenAnimatedSprite
+	hp, attack   shared.IconLabel
+	minus, plus  gui_helpers.Box
+	quantityArea image.Rectangle
+	no, yes      *gui_helpers.Button
+	moneyImage   *ebiten.Image
+	price        shared.IconLabel
 }
 
 func newConfirmState(
 	boxFactory *gui_helpers.BoxFactory,
 	buttonFactory *gui_helpers.ButtonFactory,
-	moneyImage *ebiten.Image,
+	icons assets.ShopIcons,
+	session *campaign.Session,
 	offer campaign.ShopOffer,
-	owned int,
-	onConfirm func() error) *ConfirmState {
-
+) *ConfirmState {
 	// Centred on the screen.
 	box := boxFactory.NewBox(image.Rect(
 		(constants.ScreenWidth-dialogWidth)/2,
@@ -68,34 +78,60 @@ func newConfirmState(
 	))
 	inner := box.Rect.Inset(dialogPadding)
 
-	// Name at the top; buttons at the bottom, with "owned" above them.
-	nameArea := image.Rect(inner.Min.X, inner.Min.Y, inner.Max.X, inner.Min.Y+nameHeight)
+	// row is a line of the dialog, as wide as the inside of the box.
+	row := func(top, height int) image.Rectangle {
+		return image.Rect(inner.Min.X, top, inner.Max.X, top+height)
+	}
+
+	// Name at the top; the rest is placed from the bottom up.
+	nameArea := row(inner.Min.Y, nameHeight)
 	buttonsY := inner.Max.Y - int(confirmButtonHeight)
-	ownedBottom := buttonsY - ownedGap
-	ownedArea := image.Rect(inner.Min.X, ownedBottom-ownedHeight, inner.Max.X, ownedBottom)
+	quantityRow := row(buttonsY-rowGap-quantityHeight, quantityHeight)
+	attackArea := row(quantityRow.Min.Y-rowGap-statHeight, statHeight)
+	hpArea := row(attackArea.Min.Y-statHeight, statHeight)
+
+	// "-" at the left end of the row, "+" at the right end, the text between them.
+	minusArea, plusArea, quantityArea := quantityRow, quantityRow, quantityRow
+	minusArea.Max.X = minusArea.Min.X + quantityHeight
+	plusArea.Min.X = plusArea.Max.X - quantityHeight
+	quantityArea.Min.X, quantityArea.Max.X = minusArea.Max.X, plusArea.Min.X
 
 	// The monster goes in the middle of the space left.
 	spriteX := float64(inner.Min.X+inner.Max.X) / 2
-	spriteY := float64(nameArea.Max.Y+ownedArea.Min.Y) / 2
+	spriteY := float64(nameArea.Max.Y+hpArea.Min.Y) / 2
 	images := ebiten_monster.LoadMonsterImagesByName(offer.Template.Name)
 	sprite := ebiten_sprite.NewFromCentralPoint(spriteX, spriteY, images.Idle, 1, 0.1)
 	sprite.SetDirectionRow(ebiten_sprite.FacingDown)
+
+	hpText := fmt.Sprintf("HP: %d", offer.Template.HealthPoints)
+	attackText := fmt.Sprintf("Attack: %d", offer.Template.Attack)
 
 	no := buttonFactory.NewButton(float64(inner.Min.X), float64(buttonsY), "NO", confirmButtonWidth)
 	yes := buttonFactory.NewButton(float64(inner.Max.X)-confirmButtonWidth, float64(buttonsY), "", confirmButtonWidth)
 
 	return &ConfirmState{
-		box:       box,
-		name:      offer.Template.Name,
-		nameArea:  nameArea,
-		sprite:    sprite,
-		owned:     fmt.Sprintf("owned: %d", owned),
-		ownedArea: ownedArea,
-		no:        no,
-		yes:       yes,
-		price:     shared.NewMoneyLabel(offer.Price, yes.Rect(), moneyImage, priceTextScale),
-		onConfirm: onConfirm,
+		session:      session,
+		offer:        offer,
+		box:          box,
+		nameArea:     nameArea,
+		sprite:       sprite,
+		hp:           shared.NewIconLabel(hpText, hpArea, icons.Hp, statIconSize, dialogTextScale),
+		attack:       shared.NewIconLabel(attackText, attackArea, icons.Attack, statIconSize, dialogTextScale),
+		minus:        boxFactory.NewBox(minusArea),
+		plus:         boxFactory.NewBox(plusArea),
+		quantityArea: quantityArea,
+		no:           no,
+		yes:          yes,
+		moneyImage:   icons.Money,
 	}
+}
+
+func (c *ConfirmState) setQuantity(quantity int) {
+	if !c.session.CanBuy(c.offer, quantity) {
+		return
+	}
+	c.quantity = quantity
+	c.price = shared.NewMoneyLabel(c.offer.PriceFor(quantity), c.yes.Rect(), c.moneyImage, dialogTextScale)
 }
 
 func (c *ConfirmState) Debug() string {
@@ -111,8 +147,12 @@ func (c *ConfirmState) Update(stack *states.StateStack, keys []ebiten.Key) error
 	p := stroke.CurrentPosition()
 
 	switch {
+	case p.In(c.minus.Rect):
+		c.setQuantity(c.quantity - 1)
+	case p.In(c.plus.Rect):
+		c.setQuantity(c.quantity + 1)
 	case c.yes.Contains(p):
-		if err := c.onConfirm(); err != nil {
+		if err := c.session.BuyMonster(c.offer, c.quantity); err != nil {
 			return err
 		}
 		stack.Pop()
@@ -126,11 +166,27 @@ func (c *ConfirmState) Draw(screen *ebiten.Image) {
 	vector.DrawFilledRect(screen, 0, 0, constants.ScreenWidth, constants.ScreenHeight, overlayColor, false)
 
 	c.box.Draw(screen)
-	gui_helpers.DrawTextCentered(screen, c.name, basicfont.Face7x13, nameTextScale, c.nameArea, color.White)
+	gui_helpers.DrawTextCentered(screen, c.offer.Template.Name, basicfont.Face7x13, nameTextScale, c.nameArea, color.White)
 	c.sprite.Draw(screen)
-	gui_helpers.DrawTextCentered(screen, c.owned, basicfont.Face7x13, ownedTextScale, c.ownedArea, color.White)
+	c.hp.Draw(screen, color.White)
+	c.attack.Draw(screen, color.White)
+
+	owned := c.session.PlayerMonsters.Count(c.offer.Template.Name)
+	label := fmt.Sprintf("buy: %d (owned: %d)", c.quantity, owned)
+	gui_helpers.DrawTextCentered(screen, label, basicfont.Face7x13, dialogTextScale, c.quantityArea, color.White)
+	c.drawStep(screen, c.minus, "-", c.quantity-1)
+	c.drawStep(screen, c.plus, "+", c.quantity+1)
 
 	c.yes.Draw(screen)
 	c.no.Draw(screen)
 	c.price.Draw(screen, color.White)
+}
+
+func (c *ConfirmState) drawStep(screen *ebiten.Image, box gui_helpers.Box, label string, quantity int) {
+	var textColor color.Color = stepEnabledColor
+	if !c.session.CanBuy(c.offer, quantity) {
+		textColor = stepBlockedColor
+	}
+	box.Draw(screen)
+	gui_helpers.DrawTextCentered(screen, label, basicfont.Face7x13, stepTextScale, box.Rect, textColor)
 }

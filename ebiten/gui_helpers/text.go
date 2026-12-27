@@ -1,11 +1,12 @@
 package gui_helpers
 
 import (
+	"image"
+	"image/color"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/text"
 	"golang.org/x/image/font"
-	"image"
-	"image/color"
 )
 
 // TextSize is the width and height (ascent + descent) of a text, unscaled.
@@ -28,4 +29,11 @@ func DrawTextCentered(screen *ebiten.Image, s string, face font.Face, scale floa
 	)
 	op.ColorScale.ScaleWithColor(clr)
 	text.DrawWithOptions(screen, s, face, op)
+}
+
+// DrawTextLeft draws the text at the left of the rectangle, centred vertically.
+func DrawTextLeft(screen *ebiten.Image, s string, face font.Face, scale float64, rect image.Rectangle, clr color.Color) {
+	width, _ := TextSize(face, s)
+	rect.Max.X = rect.Min.X + int(width*scale)
+	DrawTextCentered(screen, s, face, scale, rect, clr)
 }

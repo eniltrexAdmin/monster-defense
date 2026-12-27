@@ -3,6 +3,7 @@ package campaign
 import (
 	"canon-tower-defense/game/monster"
 	"fmt"
+	"slices"
 )
 
 // PlayerPool is the monsters the player can deploy in a level.
@@ -10,6 +11,10 @@ import (
 // Templates are identified by name.
 type PlayerPool struct {
 	AvailableMonsters []AvailableMonsters
+}
+
+func (pp *PlayerPool) Clone() *PlayerPool {
+	return &PlayerPool{AvailableMonsters: slices.Clone(pp.AvailableMonsters)}
 }
 
 type AvailableMonsters struct {
@@ -53,17 +58,27 @@ func (pp *PlayerPool) find(name string) *AvailableMonsters {
 	return nil
 }
 
-func (pp *PlayerPool) CheckAvailable(name string) error {
-	am := pp.find(name)
-	if am == nil {
-		return fmt.Errorf("monster %s is not in the pool", name)
+func (pp *PlayerPool) Count(name string) int {
+	if am := pp.find(name); am != nil {
+		return am.totalNumber
 	}
-	if am.totalNumber <= 0 {
-		return fmt.Errorf("no %s left in the pool", name)
-	}
-	return nil
+	return 0
 }
 
-func (pp *PlayerPool) Take(name string) {
-	pp.find(name).totalNumber--
+// TakeMonster gets one monster out of the pool. It fails, and nothing changes, if there's none left.
+func (pp *PlayerPool) TakeMonster(name string) (monster.Template, error) {
+	am := pp.find(name)
+	if am == nil {
+		return monster.Template{}, fmt.Errorf("monster %s is not in the pool", name)
+	}
+	if am.totalNumber <= 0 {
+		return monster.Template{}, fmt.Errorf("no %s left in the pool", name)
+	}
+	am.totalNumber--
+	return am.template, nil
+}
+
+// ReturnMonster is the opposite of TakeMonster: it puts one monster back.
+func (pp *PlayerPool) ReturnMonster(name string) {
+	pp.find(name).totalNumber++
 }

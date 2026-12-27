@@ -4,32 +4,140 @@ import (
 	"canon-tower-defense/ebiten/constants"
 	"canon-tower-defense/ebiten/ebiten_sound"
 	"canon-tower-defense/ebiten/ebiten_sprite"
+	"canon-tower-defense/ebiten/gui_helpers"
 	"canon-tower-defense/ebiten/states"
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_monster"
+	"canon-tower-defense/ebiten/states/shared"
+	"canon-tower-defense/game/battle"
 	"canon-tower-defense/game/campaign"
 	"fmt"
+	"image"
+	"image/color"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
-	"github.com/hajimehoshi/ebiten/v2/text"
+	"github.com/hajimehoshi/ebiten/v2/vector"
 	"golang.org/x/image/font/basicfont"
 )
 
+const (
+	boxWidth   = 360
+	boxHeight  = 380
+	boxPadding = 25
+
+	// distances from the top of the inside of the box
+	survivorsTitleTop = 55
+	survivorsCenter   = 120
+	survivorsCountTop = 150
+	moneyTop          = 190
+	continueTop       = 305
+
+	titleHeight    = 40
+	lineHeight     = 24
+	moneyRowHeight = 30
+	totalGap       = 6 // around the line above the total
+	amountWidth    = 90
+	survivorWidth  = 60
+
+	titleScale    = 3
+	textScale     = 1.5
+	continueScale = 1
+)
+
+type survivorGroup struct {
+	sprite    ebiten_sprite.EbitenAnimatedSprite
+	count     int
+	countArea image.Rectangle
+}
+
+type moneyRow struct {
+	label  string
+	area   image.Rectangle
+	amount shared.IconLabel
+}
+
 type VictoryState struct {
-	ebitenMonsterTeam *ebiten_monster.EbitenMonsterTeam
+	enemyTeam *ebiten_monster.EbitenMonsterTeam // to finish the dying animations
+	box       gui_helpers.Box
+	inner     image.Rectangle
+	survivors []*survivorGroup
+	moneyRows []moneyRow
+	totalLine image.Rectangle
 }
 
 func NewVictoryState(
-	sesPointer *campaign.Session,
-	ebitenMonsterTeam *ebiten_monster.EbitenMonsterTeam,
-	completedLevel int,
-	moneyEarned campaign.Money,
+	boxFactory *gui_helpers.BoxFactory,
+	moneyImage *ebiten.Image,
+	enemyTeam *ebiten_monster.EbitenMonsterTeam,
+	game *battle.MonsterTDGame,
+	startingMoney campaign.Money,
 ) *VictoryState {
-	sesPointer.CompleteLevel(completedLevel-1, moneyEarned)
 	ebiten_sound.Play(ebiten_sound.Victory)
-	return &VictoryState{
-		ebitenMonsterTeam: ebitenMonsterTeam,
+	box := boxFactory.NewBox(image.Rect(
+		(constants.ScreenWidth-boxWidth)/2,
+		(constants.ScreenHeight-boxHeight)/2,
+		(constants.ScreenWidth+boxWidth)/2,
+		(constants.ScreenHeight+boxHeight)/2,
+	))
+	inner := box.Rect.Inset(boxPadding)
+
+	newRow := func(label string, amount campaign.Money, top int) moneyRow {
+		area := image.Rect(inner.Min.X, top, inner.Max.X, top+moneyRowHeight)
+		amountArea := area
+		amountArea.Min.X = area.Max.X - amountWidth
+		return moneyRow{
+			label:  label,
+			area:   area,
+			amount: shared.NewMoneyLabel(amount, amountArea, moneyImage, textScale),
+		}
 	}
+
+	top := inner.Min.Y + moneyTop
+	lineY := top + 2*moneyRowHeight + totalGap
+	kills := fmt.Sprintf("enemy kills (%d)", game.EnemiesKilled())
+
+	return &VictoryState{
+		enemyTeam: enemyTeam,
+		box:       box,
+		inner:     inner,
+		survivors: newSurvivorGroups(game.Survivors(), inner),
+		moneyRows: []moneyRow{
+			newRow("current money", startingMoney, top),
+			newRow(kills, game.MoneyEarned, top+moneyRowHeight),
+			newRow("total", startingMoney+game.MoneyEarned, lineY+totalGap),
+		},
+		totalLine: image.Rect(inner.Min.X, lineY, inner.Max.X, lineY+2),
+	}
+}
+
+// newSurvivorGroups counts the monsters by name and places the groups in a centred row.
+func newSurvivorGroups(names []string, inner image.Rectangle) []*survivorGroup {
+	counts := make(map[string]int)
+	var types []string // a map has no order: keep the one they were deployed in
+	for _, name := range names {
+		if counts[name] == 0 {
+			types = append(types, name)
+		}
+		counts[name]++
+	}
+
+	left := (inner.Min.X+inner.Max.X)/2 - len(types)*survivorWidth/2
+	countTop := inner.Min.Y + survivorsCountTop
+
+	groups := make([]*survivorGroup, 0, len(types))
+	for i, name := range types {
+		x := left + i*survivorWidth
+		images := ebiten_monster.LoadMonsterImagesByName(name)
+		sprite := ebiten_sprite.NewFromCentralPoint(
+			float64(x+survivorWidth/2), float64(inner.Min.Y+survivorsCenter), images.Idle, 1, 0.1)
+		sprite.SetDirectionRow(ebiten_sprite.FacingDown)
+		groups = append(groups, &survivorGroup{
+			sprite:    sprite,
+			count:     counts[name],
+			countArea: image.Rect(x, countTop, x+survivorWidth, countTop+lineHeight),
+		})
+	}
+	return groups
 }
 
 func (s *VictoryState) Debug() string {
@@ -37,11 +145,12 @@ func (s *VictoryState) Debug() string {
 }
 
 func (s *VictoryState) Update(stack *states.StateStack, keys []ebiten.Key) error {
-	s.ebitenMonsterTeam.Update()
+	s.enemyTeam.Update()
+	for _, group := range s.survivors {
+		group.sprite.Update()
+	}
 
-	_, pressed := ebiten_sprite.EbitenStrokeStarted()
-
-	if pressed {
+	if _, pressed := ebiten_sprite.EbitenStrokeStarted(); pressed {
 		st := stack.StateFactory.Create(states.LevelSelectionStateName, stack)
 		stack.Pop()
 		stack.Pop()
@@ -51,17 +160,33 @@ func (s *VictoryState) Update(stack *states.StateStack, keys []ebiten.Key) error
 }
 
 func (s *VictoryState) Draw(screen *ebiten.Image) {
-	basicFont := basicfont.Face7x13
+	s.box.Draw(screen)
+	s.drawCentered(screen, "VICTORY!", 0, titleHeight, titleScale)
 
-	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Scale(4, 4)
-	op.GeoM.Translate(constants.ScreenWidth/2-100, constants.ScreenHeight/2-10)
+	title := "survivors"
+	if len(s.survivors) == 0 {
+		title = "no survivors"
+	}
+	s.drawCentered(screen, title, survivorsTitleTop, lineHeight, textScale)
+	for _, group := range s.survivors {
+		group.sprite.Draw(screen)
+		gui_helpers.DrawTextCentered(screen, fmt.Sprintf("x%d", group.count), basicfont.Face7x13, textScale, group.countArea, color.White)
+	}
+	for i := range s.moneyRows {
+		row := &s.moneyRows[i]
+		gui_helpers.DrawTextLeft(screen, row.label, basicfont.Face7x13, textScale, row.area, color.White)
+		row.amount.Draw(screen, color.White)
+	}
+	vector.DrawFilledRect(screen,
+		float32(s.totalLine.Min.X), float32(s.totalLine.Min.Y),
+		float32(s.totalLine.Dx()), float32(s.totalLine.Dy()), color.White, false)
 
-	text.DrawWithOptions(screen,
-		"VICTORY!!!",
-		basicFont,
-		op,
-	)
+	s.drawCentered(screen, "tap to continue", continueTop, lineHeight, continueScale)
 
 	ebitenutil.DebugPrint(screen, fmt.Sprintf("TPS: %0.2f", ebiten.ActualTPS()))
+}
+
+func (s *VictoryState) drawCentered(screen *ebiten.Image, text string, top, height int, scale float64) {
+	area := image.Rect(s.inner.Min.X, s.inner.Min.Y+top, s.inner.Max.X, s.inner.Min.Y+top+height)
+	gui_helpers.DrawTextCentered(screen, text, basicfont.Face7x13, scale, area, color.White)
 }

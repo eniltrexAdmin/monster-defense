@@ -6,7 +6,6 @@ import (
 	"canon-tower-defense/ebiten/states/game_over_state"
 	"canon-tower-defense/ebiten/states/victory_state"
 	"canon-tower-defense/game/battle"
-	"canon-tower-defense/game/campaign"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
@@ -15,46 +14,31 @@ import (
 // player team moves, player team attacks, enemy team moves, enemy team attacks.
 // Each phase changes the domain and starts the animations; the next one waits until they finish.
 type TurnState struct {
-	game       *battle.CanonTDGame
-	sesPointer *campaign.Session
-	playerTeam *ebiten_monster.EbitenMonsterTeam
-	enemyTeam  *ebiten_monster.EbitenMonsterTeam
-	phases     []func()
-	next       int
-	onFinished func()
+	battle *BattleState
+	phases []func()
+	next   int
 }
 
-func newTurnState(
-	g *battle.CanonTDGame,
-	ses *campaign.Session,
-	playerTeam,
-	enemyTeam *ebiten_monster.EbitenMonsterTeam,
-	onFinished func(),
-	) *TurnState {
-	s := &TurnState{
-		game:       g,
-		sesPointer: ses,
-		playerTeam: playerTeam,
-		enemyTeam:  enemyTeam,
-		onFinished: onFinished,
-	}
-	s.phases = []func(){
-		func() {
-			g.PlayerTeamMoves()
-			playerTeam.MoveToBoardPositions()
-		},
-		func() {
-			playAttacks(g.PlayerTeamAttacks(), playerTeam, enemyTeam)
-		},
-		func() {
-			g.EnemyTeamMoves()
-			enemyTeam.MoveToBoardPositions()
-		},
-		func() {
-			playAttacks(g.EnemyTeamAttacks(), enemyTeam, playerTeam)
+func newTurnState(b *BattleState) *TurnState {
+	return &TurnState{
+		battle: b,
+		phases: []func(){
+			func() {
+				b.game.PlayerTeamMoves()
+				b.playerTeam.MoveToBoardPositions()
+			},
+			func() {
+				playAttacks(b.game.PlayerTeamAttacks(), b.playerTeam, b.enemyTeam)
+			},
+			func() {
+				b.game.EnemyTeamMoves()
+				b.enemyTeam.MoveToBoardPositions()
+			},
+			func() {
+				playAttacks(b.game.EnemyTeamAttacks(), b.enemyTeam, b.playerTeam)
+			},
 		},
 	}
-	return s
 }
 
 // playAttacks: attackers play the attack animation and their targets the hit one, at the same time.
@@ -74,31 +58,39 @@ func (s *TurnState) Debug() string {
 }
 
 func (s *TurnState) Update(stack *states.StateStack, keys []ebiten.Key) error {
-	s.playerTeam.Update()
-	s.enemyTeam.Update()
+	b := s.battle
+	b.playerTeam.Update()
+	b.enemyTeam.Update()
 
-	if s.playerTeam.IsBusy() || s.enemyTeam.IsBusy() {
+	if b.playerTeam.IsBusy() || b.enemyTeam.IsBusy() {
 		return nil
 	}
 
-	// TODO that should follow the factory actually.
-	if s.game.EnemiesDefeated() {
-		stack.Switch(victory_state.NewVictoryState(s.sesPointer, s.enemyTeam, s.game.GetLeveL(), s.game.MoneyEarned))
+	if b.game.EnemiesDefeated() {
+		s.win(stack)
 		return nil
 	}
-	if s.game.EnemyReachedBase() {
-		stack.Switch(game_over_state.NewGameOverState(s.enemyTeam))
+	if b.game.EnemyReachedBase() {
+		b.sess.FinishBattle(b.game.RemainingPool())
+		stack.Switch(game_over_state.NewGameOverState(b.enemyTeam))
 		return nil
 	}
 
 	if s.next == len(s.phases) {
-		s.onFinished()
+		b.playButton.SetPressed(false)
 		stack.Pop()
 		return nil
 	}
 	s.phases[s.next]()
 	s.next++
 	return nil
+}
+
+func (s *TurnState) win(stack *states.StateStack) {
+	b := s.battle
+	b.sess.FinishBattle(b.game.RemainingPool())
+	b.sess.CompleteLevel(b.game.GetLeveL()-1, b.game.MoneyEarned)
+	stack.Switch(victory_state.NewVictoryState(b.boxFactory, b.moneyImage, b.enemyTeam, b.game, b.startingMoney))
 }
 
 func (s *TurnState) Draw(screen *ebiten.Image) {}

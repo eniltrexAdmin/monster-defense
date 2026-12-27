@@ -35,6 +35,9 @@ var PriceBanner []byte
 //go:embed "shop/offer_bg.png"
 var OfferBackground []byte
 
+//go:embed "shop/hp_icon.png"
+var HpIcon []byte
+
 // Battle State
 
 //go:embed buildings.png
@@ -48,6 +51,9 @@ var AttackPressed []byte
 
 //go:embed battle_state/sword_icon.png
 var SwordIcon []byte
+
+//go:embed battle_state/cancel_icon.png
+var CancelIcon []byte
 
 // TODO: Sounds
 

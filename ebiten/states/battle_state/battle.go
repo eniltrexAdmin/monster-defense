@@ -26,23 +26,30 @@ import (
 )
 
 type BattleState struct {
-	game               *battle.CanonTDGame
+	game               *battle.MonsterTDGame
 	sess               *campaign.Session
 	ebitenBattleGround ebiten_background.EbitenBattleGround
 	mc                 shared.MoneyCounter
 	deployZone         ebiten_deploy.DeployZone
 	backButton         *gui_helpers.Button
 	playerPool         *ebiten_pool.EbitenPlayerPool
-	playButton         ebiten_pool.PlayButton
+	playButton         ebiten_pool.ActionButton
+	cancelButton       ebiten_pool.ActionButton
+	startingMoney      campaign.Money
 	enemyTeam          *ebiten_monster.EbitenMonsterTeam
 	playerTeam         *ebiten_monster.EbitenMonsterTeam
+	boxFactory         *gui_helpers.BoxFactory
+	moneyImage         *ebiten.Image
 }
 
 func NewBattleState(
 	sesPointer *campaign.Session,
-	level int, moneyImage *ebiten.Image,
+	level int,
+	moneyImage *ebiten.Image,
 	buildings *ebiten.Image,
-	buttonFactory *gui_helpers.ButtonFactory) *BattleState {
+	buttonFactory *gui_helpers.ButtonFactory,
+	boxFactory *gui_helpers.BoxFactory,
+) *BattleState {
 	g := battle.Start(data.HardcodedLevelGenerator{}, level, &sesPointer.PlayerMonsters)
 
 	layout := ebiten_monster.NewBoardLayout(g.Battleground)
@@ -51,6 +58,7 @@ func NewBattleState(
 	playButtonPressed := assets.DecodeImage(assets.AttackPressed)
 
 	swordIcon := assets.DecodeImage(assets.SwordIcon)
+	cancelIcon := assets.DecodeImage(assets.CancelIcon)
 
 	return &BattleState{
 		game:               &g,
@@ -61,8 +69,12 @@ func NewBattleState(
 		deployZone:         ebiten_deploy.NewDeployZone(g.Battleground, buildings),
 		playerPool:         ebiten_pool.NewEbitenPlayerPool(g.PlayerPool),
 		playButton:         ebiten_pool.NewPlayButton(playButtonNormal, playButtonPressed, swordIcon),
+		cancelButton:       ebiten_pool.NewCancelButton(playButtonNormal, playButtonPressed, cancelIcon),
 		enemyTeam:          ebiten_monster.NewEbitenMonsterTeam(&g.EnemyTeam, layout),
 		playerTeam:         ebiten_monster.NewEbitenMonsterTeam(&g.PlayerTeam, layout),
+		boxFactory:         boxFactory,
+		moneyImage:         moneyImage,
+		startingMoney:      sesPointer.CurrentMoney,
 	}
 }
 
@@ -82,7 +94,13 @@ func (s *BattleState) Update(stack *states.StateStack, keys []ebiten.Key) error 
 			return nil
 		}
 
+		if s.cancelButton.Contains(st.CurrentPosition()) {
+			s.game.CancelDeployments()
+			return nil
+		}
+
 		if s.backButton.Contains(st.CurrentPosition()) {
+			s.sess.FinishBattle(s.game.RemainingPool())
 			goBack(stack)
 			return nil
 		}
@@ -129,8 +147,8 @@ func (s *BattleState) play(stack *states.StateStack) {
 	s.playerPool.ReleaseDrag()
 	s.deployZone.ClearHighlight()
 	s.game.EndPlayerAction()
-	s.playButton.SetAutomaticPhase()
-	stack.Push(newTurnState(s.game, s.sess, s.playerTeam, s.enemyTeam, s.playButton.SetPlayingPhase))
+	s.playButton.SetPressed(true)
+	stack.Push(newTurnState(s))
 }
 
 func (s *BattleState) Draw(screen *ebiten.Image) {
@@ -141,7 +159,9 @@ func (s *BattleState) Draw(screen *ebiten.Image) {
 	s.playerTeam.Draw(screen)
 	s.enemyTeam.Draw(screen)
 	s.playerPool.Draw(screen)
-	s.mc.Draw(screen, s.sess.CurrentMoney+s.game.MoneyEarned)
+	s.cancelButton.SetPressed(!s.game.CanCancel()) // looks pressed when there's nothing to cancel
+	s.cancelButton.Draw(screen)
+	s.mc.Draw(screen, s.startingMoney+s.game.MoneyEarned)
 	s.backButton.Draw(screen)
 	s.drawLevelNumber(screen)
 }

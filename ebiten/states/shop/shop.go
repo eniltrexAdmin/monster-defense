@@ -35,15 +35,15 @@ type Shop struct {
 	title         *ebiten_sprite.EbitenSprite
 	boxFactory    *gui_helpers.BoxFactory
 	buttonFactory *gui_helpers.ButtonFactory
-	moneyImage    *ebiten.Image
+	shopIcons     assets.ShopIcons
 }
 
 func NewShop(
 	session *campaign.Session,
 	catalog campaign.ShopCatalog,
-	moneyImage *ebiten.Image,
 	boxFactory *gui_helpers.BoxFactory,
 	buttonFactory *gui_helpers.ButtonFactory,
+	shopIcons assets.ShopIcons,
 ) *Shop {
 	catalogOffers := catalog.Offers()
 
@@ -56,7 +56,7 @@ func NewShop(
 	offers := make([]*ebitenShopOffer, 0, len(catalogOffers))
 	for i, offer := range catalogOffers {
 		offers = append(offers,
-			newEbitenShopOffer(offer, i, session.IsUnlocked(offer), offerBgImage, offerTitleImage, moneyImage),
+			newEbitenShopOffer(offer, i, session.IsUnlocked(offer), offerBgImage, offerTitleImage, shopIcons.Money),
 		)
 	}
 
@@ -69,11 +69,11 @@ func NewShop(
 			shopBoxMargin, shopBoxMargin,
 			constants.ScreenWidth-shopBoxMargin, boxBottom)),
 		back:          buttonFactory.NewBackButton(shopBoxInnerContent, float64(boxBottom)-60.0),
-		mc:            shared.NewMoneyCounter(moneyImage),
+		mc:            shared.NewMoneyCounter(shopIcons.Money),
 		title:         titleSprite,
 		buttonFactory: buttonFactory,
 		boxFactory:    boxFactory,
-		moneyImage:    moneyImage,
+		shopIcons:     shopIcons,
 	}
 }
 
@@ -93,38 +93,19 @@ func (s *Shop) Update(stack *states.StateStack, keys []ebiten.Key) error {
 		return nil
 	}
 	for _, offer := range s.offers {
-		if offer.contains(p) && s.session.CanBuy(offer.offer) {
-			s.confirmBuy(stack, offer.offer)
+		if offer.contains(p) && s.session.CanBuy(offer.offer, 1) {
+			stack.Push(newConfirmState(s.boxFactory, s.buttonFactory, s.shopIcons, s.session, offer.offer))
 			return nil
 		}
 	}
 	return nil
 }
 
-func (s *Shop) confirmBuy(stack *states.StateStack, offer campaign.ShopOffer) {
-	onConfirm := func() error {
-		return s.session.BuyMonster(offer)
-	}
-	stack.Push(newConfirmState(
-		s.boxFactory, s.buttonFactory, s.moneyImage,
-		offer, s.owned(offer.Template.Name), onConfirm))
-}
-
-// owned is how many monsters of that template the player already has.
-func (s *Shop) owned(name string) int {
-	for _, am := range s.session.PlayerMonsters.AvailableMonsters {
-		if am.Template().Name == name {
-			return am.Available()
-		}
-	}
-	return 0
-}
-
 func (s *Shop) Draw(screen *ebiten.Image) {
 	s.box.Draw(screen)
 	s.drawTitle(screen)
 	for _, offer := range s.offers {
-		offer.draw(screen, s.session.CanAfford(offer.offer))
+		offer.draw(screen, s.session.CanAfford(offer.offer, 1))
 	}
 
 	s.back.Draw(screen)

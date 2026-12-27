@@ -8,22 +8,35 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
-const playButtonRightMargin float64 = 20
+const (
+	actionButtonMargin float64 = 20
+	actionButtonWidth  float64 = 74
 
-// PlayButton ends the player's action: the turn plays out.
-type PlayButton struct {
+	actionButtonsYPlacement = float64(constants.ScreenWidth) - actionButtonMargin - actionButtonWidth/2
+
+	// between the monsters' "xN" and the BACK button.
+	cancelButtonY float64 = 700
+)
+
+// ActionButton ends the player's action: the turn plays out.
+type ActionButton struct {
 	sprite       *ebiten_sprite.EbitenSprite
 	normalImage  *ebiten.Image
 	pressedImage *ebiten.Image
 }
 
-func NewPlayButton(normal, pressed, icon *ebiten.Image) PlayButton {
-	width := float64(normal.Bounds().Dx()) + 10
-	centerX := float64(constants.ScreenWidth) - playButtonRightMargin - width/2
-	normalWithIcon := drawIconOn(normal, icon)
+func NewPlayButton(normal, pressed, icon *ebiten.Image) ActionButton {
+	return newActionButton(actionButtonsYPlacement, PoolYPlacement, normal, pressed, icon)
+}
 
-	return PlayButton{
-		sprite:       ebiten_sprite.NewFromCentralPointScaleImage(centerX, PoolYPlacement, normalWithIcon, width),
+func NewCancelButton(normal, pressed, icon *ebiten.Image) ActionButton {
+	return newActionButton(actionButtonsYPlacement, cancelButtonY, normal, pressed, icon)
+}
+
+func newActionButton(centerX, centerY float64, normal, pressed, icon *ebiten.Image) ActionButton {
+	normalWithIcon := drawIconOn(normal, icon)
+	return ActionButton{
+		sprite:       ebiten_sprite.NewFromCentralPointScaleImage(centerX, centerY, normalWithIcon, actionButtonWidth),
 		normalImage:  normalWithIcon,
 		pressedImage: drawIconOn(pressed, icon),
 	}
@@ -50,18 +63,26 @@ func drawIconOn(background, icon *ebiten.Image) *ebiten.Image {
 	return result
 }
 
-func (pb *PlayButton) Contains(p image.Point) bool {
+func (pb *ActionButton) Contains(p image.Point) bool {
 	return pb.sprite.InBounds(p)
 }
 
-func (pb *PlayButton) SetAutomaticPhase() {
+func (pb *ActionButton) SetPressed(pressed bool) {
+	if pressed {
+		pb.sprite.SetImage(pb.pressedImage)
+	} else {
+		pb.sprite.SetImage(pb.normalImage)
+	}
+}
+
+func (pb *ActionButton) SetAutomaticPhase() {
 	pb.sprite.SetImage(pb.pressedImage)
 }
 
-func (pb *PlayButton) SetPlayingPhase() {
+func (pb *ActionButton) SetPlayingPhase() {
 	pb.sprite.SetImage(pb.normalImage)
 }
 
-func (pb *PlayButton) Draw(screen *ebiten.Image) {
+func (pb *ActionButton) Draw(screen *ebiten.Image) {
 	pb.sprite.Draw(screen)
 }

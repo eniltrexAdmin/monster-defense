@@ -26,7 +26,7 @@ const (
 type ebitenShopOffer struct {
 	offer      campaign.ShopOffer
 	card       *ebiten.Image
-	priceLabel shared.MoneyLabel
+	priceLabel shared.IconLabel
 }
 
 func newEbitenShopOffer(

@@ -12,9 +12,13 @@ const BuildingsScale float64 = 2
 
 type Images struct {
 	Buildings *ebiten.Image
-	Money     *ebiten.Image
+	ShopIcons ShopIcons
 	Button    ButtonImages
 	Box       *ebiten.Image
+}
+
+type ShopIcons struct {
+	Money, Hp, Attack *ebiten.Image
 }
 
 // ButtonImages are the three looks of a button.
@@ -27,7 +31,11 @@ type ButtonImages struct {
 func LoadImages() Images {
 	return Images{
 		Buildings: DecodeImage(Buildings),
-		Money:     DecodeImage(money),
+		ShopIcons: ShopIcons{
+			Money:  DecodeImage(money),
+			Hp:     DecodeImage(HpIcon),
+			Attack: DecodeImage(SwordIcon),
+		},
 		Button: ButtonImages{
 			Normal:   DecodeImage(buttonNormal),
 			Pressed:  DecodeImage(buttonPressed),

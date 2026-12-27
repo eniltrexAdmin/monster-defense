@@ -13,6 +13,7 @@ func Level1() (*battle.Battleground, battle.MonsterTeam) {
 	enemies.AddEnemy(visibleRows-2, 1, SlimeEnemy())
 	enemies.AddEnemy(visibleRows-2, 3, SlimeEnemy())
 	enemies.AddEnemy(visibleRows-1, 2, SlimeEnemy())
+	enemies.AddEnemy(visibleRows, 2, SerpentFlyEnemy())
 
 	return bg, enemies
 }
@@ -44,9 +45,9 @@ func Level3() (*battle.Battleground, battle.MonsterTeam) {
 	enemies.AddEnemy(visibleRows+2, 3, SerpentFlyEnemy())
 	enemies.AddEnemy(visibleRows+4, 0, LizardFolkEnemy())
 
-	enemies.AddEnemy(6, 4, MedusaEnemy())
 	enemies.AddEnemy(7, 4, MedusaEnemy())
 	enemies.AddEnemy(8, 4, MedusaEnemy())
+	enemies.AddEnemy(9, 4, MedusaEnemy())
 
 	return bg, enemies
 }
