@@ -46,6 +46,9 @@ var AttackButton []byte
 //go:embed battle_state/attack_button_pressed.png
 var AttackPressed []byte
 
+//go:embed battle_state/sword_icon.png
+var SwordIcon []byte
+
 // TODO: Sounds
 
 //go:embed "game_over.wav"

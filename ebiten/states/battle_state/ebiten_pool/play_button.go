@@ -17,14 +17,37 @@ type PlayButton struct {
 	pressedImage *ebiten.Image
 }
 
-func NewPlayButton(normal *ebiten.Image, pressed *ebiten.Image) PlayButton {
-	width := float64(normal.Bounds().Dx())
+func NewPlayButton(normal, pressed, icon *ebiten.Image) PlayButton {
+	width := float64(normal.Bounds().Dx()) + 10
 	centerX := float64(constants.ScreenWidth) - playButtonRightMargin - width/2
+	normalWithIcon := drawIconOn(normal, icon)
+
 	return PlayButton{
-		sprite:       ebiten_sprite.NewFromCentralPointScaleImage(centerX, PoolYPlacement, normal, width),
-		normalImage:  normal,
-		pressedImage: pressed,
+		sprite:       ebiten_sprite.NewFromCentralPointScaleImage(centerX, PoolYPlacement, normalWithIcon, width),
+		normalImage:  normalWithIcon,
+		pressedImage: drawIconOn(pressed, icon),
 	}
+}
+
+func drawIconOn(background, icon *ebiten.Image) *ebiten.Image {
+	var playIconPadding = 5.0
+	bg, ic := background.Bounds(), icon.Bounds()
+
+	result := ebiten.NewImage(bg.Dx(), bg.Dy())
+	result.DrawImage(background, nil)
+
+	scale := (float64(bg.Dy()) - 2*playIconPadding) / float64(ic.Dy())
+	iconWidth := float64(ic.Dx()) * scale
+	iconHeight := float64(ic.Dy()) * scale
+
+	op := &ebiten.DrawImageOptions{}
+	op.GeoM.Scale(scale, scale)
+	op.GeoM.Translate(
+		(float64(bg.Dx())-iconWidth)/2,
+		(float64(bg.Dy())-iconHeight)/2,
+	)
+	result.DrawImage(icon, op)
+	return result
 }
 
 func (pb *PlayButton) Contains(p image.Point) bool {

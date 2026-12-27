@@ -51,7 +51,7 @@ func (p LevelSelection) Update(stack *states.StateStack, keys []ebiten.Key) erro
 	}
 	point := stroke.CurrentPosition()
 
-	if selectedLevel := p.GetSelectedLevel(cp); selectedLevel != nil {
+	if selectedLevel := p.GetSelectedLevel(point); selectedLevel != nil {
 		ebiten_sound.Play(ebiten_sound.SelectLevel)
 		GoBattle(stack, selectedLevel.LevelNumber)
 		return nil

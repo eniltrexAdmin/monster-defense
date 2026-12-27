@@ -50,6 +50,8 @@ func NewBattleState(
 	playButtonNormal := assets.DecodeImage(assets.AttackButton)
 	playButtonPressed := assets.DecodeImage(assets.AttackPressed)
 
+	swordIcon := assets.DecodeImage(assets.SwordIcon)
+
 	return &BattleState{
 		game:               &g,
 		sess:               sesPointer,
@@ -58,7 +60,7 @@ func NewBattleState(
 		ebitenBattleGround: ebiten_background.NewEbitenBattleGround(g.Battleground, buildings),
 		deployZone:         ebiten_deploy.NewDeployZone(g.Battleground, buildings),
 		playerPool:         ebiten_pool.NewEbitenPlayerPool(g.PlayerPool),
-		playButton:         ebiten_pool.NewPlayButton(playButtonNormal, playButtonPressed),
+		playButton:         ebiten_pool.NewPlayButton(playButtonNormal, playButtonPressed, swordIcon),
 		enemyTeam:          ebiten_monster.NewEbitenMonsterTeam(&g.EnemyTeam, layout),
 		playerTeam:         ebiten_monster.NewEbitenMonsterTeam(&g.PlayerTeam, layout),
 	}
