@@ -67,16 +67,16 @@ func Level4() (*battle.Battleground, battle.MonsterTeam) {
 	enemies.AddEnemy(5, 2, SlimeEnemy())
 	enemies.AddEnemy(6, 1, MedusaEnemy())
 
-	enemies.AddEnemy(8, 2, SlimeEnemy())
 	enemies.AddEnemy(8, 3, SlimeEnemy())
 	enemies.AddEnemy(8, 4, SlimeEnemy())
-	enemies.AddEnemy(9, 2, SlimeEnemy())
+	enemies.AddEnemy(8, 5, SlimeEnemy())
 	enemies.AddEnemy(9, 3, SlimeEnemy())
 	enemies.AddEnemy(9, 4, SlimeEnemy())
-	enemies.AddEnemy(10, 2, SlimeEnemy())
+	enemies.AddEnemy(9, 5, SlimeEnemy())
 	enemies.AddEnemy(10, 3, SlimeEnemy())
 	enemies.AddEnemy(10, 4, SlimeEnemy())
-	enemies.AddEnemy(11, 3, MedusaEnemy())
+	enemies.AddEnemy(10, 5, SlimeEnemy())
+	enemies.AddEnemy(11, 4, MedusaEnemy())
 
 	enemies.AddEnemy(13, 1, LizardFolkEnemy())
 	enemies.AddEnemy(13, 2, LizardFolkEnemy())
@@ -93,7 +93,7 @@ func Level4() (*battle.Battleground, battle.MonsterTeam) {
 }
 
 func Level5() (*battle.Battleground, battle.MonsterTeam) {
-	const columns, rows, visibleRows = 6, 9, 5
+	const columns, rows, visibleRows = 5, 9, 5
 	bg := battle.NewBattleGround(columns, rows, visibleRows)
 	enemies := battle.NewEnemyTeam(bg)
 

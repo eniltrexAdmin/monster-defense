@@ -22,7 +22,7 @@ func NewBoardLayout(bg *battle.Battleground) BoardLayout {
 // Center of the monster's cell. Rows above the visible board give a negative Y (off screen).
 func (l BoardLayout) Center(m *battle.Monster) ebiten_sprite.ScreenCoordinate {
 	return ebiten_sprite.ScreenCoordinate{
-		X: l.tileWidth*float64(m.CurrentColumn) + l.tileWidth/2,
+		X: l.tileWidth*float64(m.CurrentPosition.Column) + l.tileWidth/2,
 		Y: l.tileHeight*float64(m.CurrentVisibleRow) + l.tileHeight/2,
 	}
 }
