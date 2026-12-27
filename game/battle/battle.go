@@ -35,7 +35,7 @@ type CanonTDGame struct {
 
 type LevelGenerator interface {
 	Generate(level int) (*Battleground, MonsterTeam)
-	DefaultMovement(t monster.Template, bg *Battleground) BattleGroundMovement
+	DefaultMovement(t monster.Template, bg *Battleground) MonsterMovement
 }
 
 func Start(lg LevelGenerator, level int, pp *campaign.PlayerPool) CanonTDGame {

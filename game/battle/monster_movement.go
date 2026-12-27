@@ -1,20 +1,12 @@
 package battle
 
-import "fmt"
+import (
+	"fmt"
+	"math/rand"
+)
 
-// BattleGroundMovement tells where a monster wants to go next.
-// It only proposes a position: whether the monster can actually get there
-// (the cell is free) is decided by Monster.Move. A movement may still look at
-// bg.IsOccupied to propose something smarter (e.g. step aside when blocked).
-type BattleGroundMovement interface {
-	nextColumnPlacement(m Monster, bg *Battleground) BattleGroundColumn
-	nextRowPlacement(m Monster, bg *Battleground) BattleGroundRow
-}
-
-// advanceRow moves the monster `speed` rows forward from the point of view of its side:
-// enemies walk towards row 0, the player team walks towards the last row.
-func advanceRow(m Monster, speed BattleGroundRow) BattleGroundRow {
-	return m.CurrentRow + m.Side.rowDirection()*speed
+type MonsterMovement interface {
+	nextPosition(m Monster, bg *Battleground) Position
 }
 
 // StraightMovement keeps the monster in its column and advances `Speed` rows each turn.
@@ -29,12 +21,11 @@ func NewStraightMovement(speed int) StraightMovement {
 	return StraightMovement{Speed: BattleGroundRow(speed)}
 }
 
-func (sm StraightMovement) nextColumnPlacement(m Monster, bg *Battleground) BattleGroundColumn {
-	return m.CurrentColumn
-}
-
-func (sm StraightMovement) nextRowPlacement(m Monster, bg *Battleground) BattleGroundRow {
-	return advanceRow(m, sm.Speed)
+// nextPosition: enemies walk towards row 0, the player team towards the last row.
+func (sm StraightMovement) nextPosition(m Monster, bg *Battleground) Position {
+	next := m.CurrentPosition
+	next.Row += m.Side.rowDirection() * sm.Speed
+	return next
 }
 
 // ZigZagMovement advances rows like StraightMovement and bounces between limitLeft and limitRight.
@@ -44,47 +35,46 @@ type ZigZagMovement struct {
 	limitRight, limitLeft BattleGroundColumn
 }
 
-func NewZigZagMovement(
-	speed int,
-	direction string,
-	limitLeft, limitRight BattleGroundColumn,
-	bg *Battleground,
-) *ZigZagMovement {
-	// todo enum, but I hate enums in Go.
-	if limitLeft < 0 {
-		panic(fmt.Sprintf("zig zag movement cant go below 0"))
+func NewZigZagMovement(speed int, direction string, limitLeft, limitRight BattleGroundColumn) *ZigZagMovement {
+	if limitLeft < 0 || limitRight <= limitLeft {
+		panic(fmt.Sprintf("zig zag movement invalid limits: from %d to %d", limitLeft, limitRight))
 	}
-	if limitRight > bg.Columns {
-		panic(fmt.Sprintf("zig zag movement cant go above %d", bg.Columns))
-	}
-	if limitRight <= limitLeft {
-		panic(fmt.Sprintf("zig zag movement invalid setting, from %d, to %d invalid", limitLeft, limitRight))
-	}
-
 	return &ZigZagMovement{
 		StraightMovement: NewStraightMovement(speed),
 		direction:        direction,
-		limitRight:       limitRight,
 		limitLeft:        limitLeft,
+		limitRight:       limitRight,
 	}
 }
 
-// TODO we should start adding tests... (creator and this)
+func (zzm *ZigZagMovement) nextPosition(m Monster, bg *Battleground) Position {
+	zzm.fixDirection(m.CurrentPosition.Column)
 
-func (zzm *ZigZagMovement) nextColumnPlacement(m Monster, bg *Battleground) BattleGroundColumn {
-	zzm.fixDirection(m, bg)
-
+	next := zzm.StraightMovement.nextPosition(m, bg)
 	if zzm.direction == "right" {
-		return m.CurrentColumn + 1
+		next.Column++
+	} else {
+		next.Column--
 	}
-	return m.CurrentColumn - 1
+	return next
 }
 
-func (zzm *ZigZagMovement) fixDirection(m Monster, bg *Battleground) {
-	if m.CurrentColumn == 0 || m.CurrentColumn == zzm.limitLeft {
+// fixDirection turns around at the limits. A monster that starts outside them walks back in.
+func (zzm *ZigZagMovement) fixDirection(column BattleGroundColumn) {
+	if column <= zzm.limitLeft {
 		zzm.direction = "right"
 	}
-	if m.CurrentColumn == bg.Columns-1 || m.CurrentColumn == zzm.limitRight {
+	if column >= zzm.limitRight {
 		zzm.direction = "left"
 	}
+}
+
+type TeleportMovement struct {
+	StraightMovement
+}
+
+func (tm TeleportMovement) nextPosition(m Monster, bg *Battleground) Position {
+	next := tm.StraightMovement.nextPosition(m, bg)
+	next.Column = BattleGroundColumn(rand.Intn(int(bg.Columns)))
+	return next
 }

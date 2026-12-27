@@ -25,14 +25,14 @@ func (lg HardcodedLevelGenerator) Generate(level int) (*battle.Battleground, bat
 	}
 }
 
-func (lg HardcodedLevelGenerator) DefaultMovement(t monster.Template, bg *battle.Battleground) battle.BattleGroundMovement {
-	return defaultMovement(t, bg)
+func (lg HardcodedLevelGenerator) DefaultMovement(t monster.Template) battle.MonsterMovement {
+	return defaultMovement(t)
 }
 
-func defaultMovement(t monster.Template, bg *battle.Battleground) battle.BattleGroundMovement {
+func defaultMovement(t monster.Template) battle.MonsterMovement {
 	switch t.Name {
 	case Oni, OwlBear, Tengu:
-		return battle.NewZigZagMovement(1, "right", 0, bg.Columns-1, bg)
+		return battle.NewZigZagMovement(1, "right", 0, 5)
 	case Dragon:
 		return battle.NewStraightMovement(2)
 	default:

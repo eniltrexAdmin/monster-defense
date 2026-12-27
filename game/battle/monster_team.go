@@ -47,32 +47,37 @@ func NewPlayerTeam(bg *Battleground) MonsterTeam {
 }
 
 // Deploy puts a player monster on the base row. Killing it is worth nothing to anyone.
-func (mt *MonsterTeam) Deploy(column BattleGroundColumn, t monster.Template, movement BattleGroundMovement) error {
+func (mt *MonsterTeam) Deploy(column BattleGroundColumn, t monster.Template, movement MonsterMovement) error {
 	if mt.Side != PlayerSide {
 		panic("Deploy on the enemy team")
 	}
-	return mt.add(int(PlayerBaseRow), int(column), t, movement, 0)
+	return mt.add(newMonster(PlayerSide, t, movement), Position{Row: PlayerBaseRow, Column: column})
 }
 
-// AddEnemy is for level data: an enemy worth `reward` money when the player kills it.
-// It panics if used on the player team, or if the position is wrong.
-func (mt *MonsterTeam) AddEnemy(indexRow, indexColumn int, t monster.Template, movement BattleGroundMovement, reward campaign.Money) {
+type Enemy struct {
+	Template monster.Template
+	Movement MonsterMovement
+	Reward   campaign.Money
+}
+
+// AddEnemy is for level data. It panics if used on the player team, or if the position is wrong.
+func (mt *MonsterTeam) AddEnemy(row, column int, e Enemy) {
 	if mt.Side != EnemySide {
 		panic("AddEnemy on the player team")
 	}
-	if err := mt.add(indexRow, indexColumn, t, movement, reward); err != nil {
+	m := newMonster(EnemySide, e.Template, e.Movement)
+	m.MoneyReward = e.Reward
+
+	p := Position{Row: BattleGroundRow(row), Column: BattleGroundColumn(column)}
+	if err := mt.add(m, p); err != nil {
 		panic(err)
 	}
 }
 
-// add puts a new monster of this team on the battleground.
-// It fails if the position is out of the board or already taken by any monster.
-func (mt *MonsterTeam) add(indexRow, indexColumn int, t monster.Template, movement BattleGroundMovement, reward campaign.Money) error {
-	p := Position{Row: BattleGroundRow(indexRow), Column: BattleGroundColumn(indexColumn)}
+func (mt *MonsterTeam) add(m *Monster, p Position) error {
 	if err := mt.Battleground.checkDeployPosition(mt.Side, p); err != nil {
 		return err
 	}
-	m := newMonster(mt.Side, t, movement, reward)
 	if err := mt.Battleground.place(m, p); err != nil {
 		return err
 	}
@@ -80,18 +85,13 @@ func (mt *MonsterTeam) add(indexRow, indexColumn int, t monster.Template, moveme
 	return nil
 }
 
-// charge moves every living monster of the team. A monster can't move into a cell
-// taken by any monster (team mate or opponent): the battleground knows.
-// The monsters in front move first, so the ones behind can follow if the front one advanced.
-// A player monster that walks past the last visible row leaves the battle: it's removed
-// from the battleground and from the team.
 func (mt *MonsterTeam) charge() {
 	for _, m := range mt.frontFirst() {
 		if !m.IsAlive() {
 			continue
 		}
 		m.Move(mt.Battleground)
-		if mt.Side == PlayerSide && m.CurrentRow >= mt.Battleground.VisibleRows {
+		if mt.Side == PlayerSide && m.CurrentPosition.Row >= mt.Battleground.VisibleRows {
 			mt.leave(m)
 		}
 	}
@@ -114,7 +114,7 @@ func (mt *MonsterTeam) frontFirst() []*Monster {
 	copy(ordered, mt.Monsters)
 	dir := mt.Side.rowDirection()
 	sort.SliceStable(ordered, func(i, j int) bool {
-		return ordered[i].CurrentRow*dir > ordered[j].CurrentRow*dir
+		return ordered[i].CurrentPosition.Row*dir > ordered[j].CurrentPosition.Row*dir
 	})
 	return ordered
 }
@@ -137,7 +137,7 @@ func (mt *MonsterTeam) attack(turn Turn) []MonsterAttacked {
 		if !attacker.IsAlive() {
 			continue
 		}
-		front := Position{Row: attacker.CurrentRow + dir, Column: attacker.CurrentColumn}
+		front := Position{Row: attacker.CurrentPosition.Row + dir, Column: attacker.CurrentPosition.Column}
 		target := mt.Battleground.MonsterAt(front)
 		if target == nil || target.Side == attacker.Side {
 			continue

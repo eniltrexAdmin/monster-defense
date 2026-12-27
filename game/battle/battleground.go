@@ -2,12 +2,8 @@ package battle
 
 import "fmt"
 
-const defaultBattleGroundSize BattleGroundColumn = 5
-
 type BattleGroundColumn int8
 type BattleGroundRow int64
-
-const NoVisibleRow BattleGroundRow = -1
 
 type Position struct {
 	Row    BattleGroundRow
@@ -60,7 +56,7 @@ func (bg *Battleground) place(m *Monster, p Position) error {
 }
 
 func (bg *Battleground) move(m *Monster, to Position) error {
-	from := m.Position()
+	from := m.CurrentPosition
 	if bg.monsters[from] != m {
 		return fmt.Errorf("monster %s is not at row %d column %d", m.Name, from.Row, from.Column)
 	}
@@ -72,7 +68,7 @@ func (bg *Battleground) move(m *Monster, to Position) error {
 }
 
 func (bg *Battleground) remove(m *Monster) {
-	p := m.Position()
+	p := m.CurrentPosition
 	if bg.monsters[p] == m {
 		delete(bg.monsters, p)
 	}
@@ -97,12 +93,7 @@ func (bg *Battleground) checkDeployPosition(side Side, p Position) error {
 	return nil
 }
 
-func (bg Battleground) toVisibleRow(gameRow BattleGroundRow) BattleGroundRow {
+func (bg *Battleground) toVisibleRow(gameRow BattleGroundRow) BattleGroundRow {
 	visibleRow := bg.VisibleRows - gameRow - 1
-	return visibleRow
-}
-
-func ToVisibleRow(visibleRows, gameRow BattleGroundRow) BattleGroundRow {
-	visibleRow := visibleRows - gameRow - 1
 	return visibleRow
 }
