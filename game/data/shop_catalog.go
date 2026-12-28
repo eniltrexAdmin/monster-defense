@@ -9,8 +9,8 @@ func (h HardcodedShopCatalog) Offers() []campaign.ShopOffer {
 		{Template: SlimeTemplate(), Price: 1, RequiredLevel: 0},
 		{Template: SerpentFlyTemplate(), Price: 2, RequiredLevel: 1},
 		{Template: LizardFolkTemplate(), Price: 5, RequiredLevel: 2},
-		{Template: MedusaTemplate(), Price: 10, RequiredLevel: 3},
-		{Template: BeholderTemplate(), Price: 100, RequiredLevel: 4},
+		{Template: MedusaTemplate(), Price: 15, RequiredLevel: 3},
+		{Template: BeholderTemplate(), Price: 25, RequiredLevel: 5},
 	}
 	return offers
 }

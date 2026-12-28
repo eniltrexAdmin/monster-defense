@@ -39,7 +39,7 @@ func SerpentFlyEnemy() battle.Enemy {
 	return battle.Enemy{
 		Template: SerpentFlyTemplate(),
 		Movement: battle.NewStraightMovement(1),
-		Reward:   5,
+		Reward:   2,
 	}
 }
 
@@ -55,7 +55,7 @@ func LizardFolkEnemy() battle.Enemy {
 	return battle.Enemy{
 		Template: LizardFolkTemplate(),
 		Movement: battle.NewStraightMovement(1),
-		Reward:   10,
+		Reward:   5,
 	}
 }
 
@@ -71,7 +71,7 @@ func MedusaEnemy() battle.Enemy {
 	return battle.Enemy{
 		Template: MedusaTemplate(),
 		Movement: battle.NewStraightMovement(1),
-		Reward:   20,
+		Reward:   10,
 	}
 }
 
@@ -87,6 +87,6 @@ func BeholderEnemy() battle.Enemy {
 	return battle.Enemy{
 		Template: BeholderTemplate(),
 		Movement: battle.NewStraightMovement(1),
-		Reward:   100,
+		Reward:   25,
 	}
 }

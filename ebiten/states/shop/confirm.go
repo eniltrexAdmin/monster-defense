@@ -20,7 +20,7 @@ import (
 
 const (
 	dialogWidth   = 320
-	dialogHeight  = 240
+	dialogHeight  = 340
 	dialogPadding = 20 // space inside the frame
 
 	nameHeight = 24

@@ -153,6 +153,20 @@ func (e *EbitenAnimatedSprite) Update() {
 	}
 }
 
+// UpdateOnce plays the animation a single time and stays on the last frame.
+// Returns whether it has finished.
+func (e *EbitenAnimatedSprite) UpdateOnce() bool {
+	if e.completedLoops > 0 {
+		return true
+	}
+	e.Update()
+	if e.completedLoops > 0 {
+		e.currentFrame = float64(e.totalFrames - 1)
+		return true
+	}
+	return false
+}
+
 func (e *EbitenAnimatedSprite) Draw(screen *ebiten.Image) {
 	e.DrawWithFade(screen, 1)
 }

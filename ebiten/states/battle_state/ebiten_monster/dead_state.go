@@ -2,6 +2,7 @@ package ebiten_monster
 
 import (
 	"canon-tower-defense/ebiten/ebiten_sound"
+
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
@@ -28,11 +29,13 @@ func (m *MonsterDeadState) draw(screen *ebiten.Image) {
 }
 
 func (m *MonsterDeadState) update() {
+	if !m.context.sprite.UpdateOnce() {
+		return
+	}
 	m.fadeOut -= DyingFadeOutSpeed
 	if m.fadeOut < 0 {
 		m.fadeOut = 0
 	}
-	m.context.sprite.Update()
 }
 
 func (m *MonsterDeadState) stateName() string {
@@ -40,5 +43,5 @@ func (m *MonsterDeadState) stateName() string {
 }
 
 func (m *MonsterDeadState) busy() bool {
-	return false
+	return m.context.sprite.CompletedLoops() < 1
 }
