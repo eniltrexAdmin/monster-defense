@@ -10,7 +10,7 @@ func (h HardcodedShopCatalog) Offers() []campaign.ShopOffer {
 		{Template: SerpentFlyTemplate(), Price: 2, RequiredLevel: 1},
 		{Template: LizardFolkTemplate(), Price: 5, RequiredLevel: 2},
 		{Template: MedusaTemplate(), Price: 15, RequiredLevel: 3},
-		{Template: BeholderTemplate(), Price: 25, RequiredLevel: 5},
+		{Template: BeholderTemplate(), Price: 200, RequiredLevel: 50},
 	}
 	return offers
 }
