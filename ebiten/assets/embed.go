@@ -38,6 +38,15 @@ var OfferBackground []byte
 //go:embed "shop/hp_icon.png"
 var HpIcon []byte
 
+//go:embed "ui/quantity_button.png"
+var QuantityButton []byte
+
+//go:embed "ui/quantity_button_pressed.png"
+var QuantityButtonPressed []byte
+
+//go:embed "ui/quantity_button_selected.png"
+var QuantityButtonSelected []byte
+
 // Battle State
 
 //go:embed buildings.png

@@ -21,16 +21,15 @@ import (
 )
 
 const (
-	boxWidth   = 360
-	boxHeight  = 380
-	boxPadding = 25
+	boxWidth      = 360
+	boxBaseHeight = 350
+	boxPadding    = 25
 
 	// distances from the top of the inside of the box
 	survivorsTitleTop = 55
 	survivorsCenter   = 120
 	survivorsCountTop = 150
 	moneyTop          = 190
-	continueTop       = 305
 
 	titleHeight    = 40
 	lineHeight     = 24
@@ -73,6 +72,8 @@ func NewVictoryState(
 	startingMoney campaign.Money,
 ) *VictoryState {
 	ebiten_sound.Play(ebiten_sound.Victory)
+	kills := game.EnemiesKilled()
+	boxHeight := boxBaseHeight + len(kills)*moneyRowHeight
 	box := boxFactory.NewBox(image.Rect(
 		(constants.ScreenWidth-boxWidth)/2,
 		(constants.ScreenHeight-boxHeight)/2,
@@ -81,32 +82,38 @@ func NewVictoryState(
 	))
 	inner := box.Rect.Inset(boxPadding)
 
-	newRow := func(label string, amount campaign.Money, top int) moneyRow {
+	var rows []moneyRow
+	top := inner.Min.Y + moneyTop
+	// addRow adds a line below the previous one.
+	addRow := func(label string, amount campaign.Money) {
 		area := image.Rect(inner.Min.X, top, inner.Max.X, top+moneyRowHeight)
 		amountArea := area
 		amountArea.Min.X = area.Max.X - amountWidth
-		return moneyRow{
+		rows = append(rows, moneyRow{
 			label:  label,
 			area:   area,
 			amount: shared.NewMoneyLabel(amount, amountArea, moneyImage, textScale),
-		}
+		})
+		top += moneyRowHeight
 	}
 
-	top := inner.Min.Y + moneyTop
-	lineY := top + 2*moneyRowHeight + totalGap
-	kills := fmt.Sprintf("enemy kills (%d)", game.EnemiesKilled())
+	addRow("current money", startingMoney)
+	for _, k := range kills {
+		addRow(fmt.Sprintf("%s: %d x %d", k.Name, k.Count, k.Reward), k.Total())
+	}
+
+	top += totalGap
+	totalLine := image.Rect(inner.Min.X, top, inner.Max.X, top+2)
+	top += totalGap
+	addRow("total", startingMoney+game.MoneyEarned)
 
 	return &VictoryState{
 		enemyTeam: enemyTeam,
 		box:       box,
 		inner:     inner,
 		survivors: newSurvivorGroups(game.Survivors(), inner),
-		moneyRows: []moneyRow{
-			newRow("current money", startingMoney, top),
-			newRow(kills, game.MoneyEarned, top+moneyRowHeight),
-			newRow("total", startingMoney+game.MoneyEarned, lineY+totalGap),
-		},
-		totalLine: image.Rect(inner.Min.X, lineY, inner.Max.X, lineY+2),
+		moneyRows: rows,
+		totalLine: totalLine,
 	}
 }
 
@@ -181,7 +188,7 @@ func (s *VictoryState) Draw(screen *ebiten.Image) {
 		float32(s.totalLine.Min.X), float32(s.totalLine.Min.Y),
 		float32(s.totalLine.Dx()), float32(s.totalLine.Dy()), color.White, false)
 
-	s.drawCentered(screen, "tap to continue", continueTop, lineHeight, continueScale)
+	s.drawCentered(screen, "tap to continue", s.inner.Dy()-lineHeight, lineHeight, continueScale)
 
 	ebitenutil.DebugPrint(screen, fmt.Sprintf("TPS: %0.2f", ebiten.ActualTPS()))
 }

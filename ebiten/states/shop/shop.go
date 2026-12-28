@@ -27,15 +27,16 @@ const (
 // Shop lists the monsters the player can buy (the catalog unlocked by the levels won).
 // Tapping one asks for confirmation; BACK returns to the level selection.
 type Shop struct {
-	session       *campaign.Session
-	offers        []*ebitenShopOffer
-	box           gui_helpers.Box
-	back          *gui_helpers.Button
-	mc            shared.MoneyCounter
-	title         *ebiten_sprite.EbitenSprite
-	boxFactory    *gui_helpers.BoxFactory
-	buttonFactory *gui_helpers.ButtonFactory
-	shopIcons     assets.ShopIcons
+	session               *campaign.Session
+	offers                []*ebitenShopOffer
+	box                   gui_helpers.Box
+	back                  *gui_helpers.Button
+	mc                    shared.MoneyCounter
+	title                 *ebiten_sprite.EbitenSprite
+	boxFactory            *gui_helpers.BoxFactory
+	buttonFactory         *gui_helpers.ButtonFactory
+	quantityButtonFactory *gui_helpers.ButtonFactory
+	shopIcons             assets.ShopIcons
 }
 
 func NewShop(
@@ -43,6 +44,7 @@ func NewShop(
 	catalog campaign.ShopCatalog,
 	boxFactory *gui_helpers.BoxFactory,
 	buttonFactory *gui_helpers.ButtonFactory,
+	quantityButtonFactory *gui_helpers.ButtonFactory,
 	shopIcons assets.ShopIcons,
 ) *Shop {
 	catalogOffers := catalog.Offers()
@@ -68,12 +70,13 @@ func NewShop(
 		box: boxFactory.NewBox(image.Rect(
 			shopBoxMargin, shopBoxMargin,
 			constants.ScreenWidth-shopBoxMargin, boxBottom)),
-		back:          buttonFactory.NewBackButton(shopBoxInnerContent, float64(boxBottom)-60.0),
-		mc:            shared.NewMoneyCounter(shopIcons.Money),
-		title:         titleSprite,
-		buttonFactory: buttonFactory,
-		boxFactory:    boxFactory,
-		shopIcons:     shopIcons,
+		back:                  buttonFactory.NewBackButton(shopBoxInnerContent, float64(boxBottom)-60.0),
+		mc:                    shared.NewMoneyCounter(shopIcons.Money),
+		title:                 titleSprite,
+		buttonFactory:         buttonFactory,
+		boxFactory:            boxFactory,
+		quantityButtonFactory: quantityButtonFactory,
+		shopIcons:             shopIcons,
 	}
 }
 
@@ -94,7 +97,7 @@ func (s *Shop) Update(stack *states.StateStack, keys []ebiten.Key) error {
 	}
 	for _, offer := range s.offers {
 		if offer.contains(p) && s.session.CanBuy(offer.offer, 1) {
-			stack.Push(newConfirmState(s.boxFactory, s.buttonFactory, s.shopIcons, s.session, offer.offer))
+			stack.Push(newConfirmState(s.boxFactory, s.buttonFactory, s.quantityButtonFactory, s.shopIcons, s.session, offer.offer))
 			return nil
 		}
 	}

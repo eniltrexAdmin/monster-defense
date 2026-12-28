@@ -5,6 +5,7 @@ import (
 	"canon-tower-defense/game/campaign"
 	"canon-tower-defense/game/monster"
 	"fmt"
+	"slices"
 )
 
 type Turn int
@@ -172,14 +173,32 @@ func (g *MonsterTDGame) EnemyReachedBase() bool {
 
 // End battle functions
 
-func (g *MonsterTDGame) EnemiesKilled() int {
-	killed := 0
+type Kills struct {
+	Name   string
+	Reward campaign.Money
+	Count  int
+}
+
+func (k Kills) Total() campaign.Money {
+	return k.Reward * campaign.Money(k.Count)
+}
+
+func (g *MonsterTDGame) EnemiesKilled() []Kills {
+	var kills []Kills
 	for _, m := range g.EnemyTeam.Monsters {
-		if !m.IsAlive() {
-			killed++
+		if m.IsAlive() {
+			continue
 		}
+		i := slices.IndexFunc(kills, func(k Kills) bool {
+			return k.Name == m.Name && k.Reward == m.MoneyReward
+		})
+		if i < 0 {
+			kills = append(kills, Kills{Name: m.Name, Reward: m.MoneyReward})
+			i = len(kills) - 1
+		}
+		kills[i].Count++
 	}
-	return killed
+	return kills
 }
 
 func (g *MonsterTDGame) Survivors() []string {

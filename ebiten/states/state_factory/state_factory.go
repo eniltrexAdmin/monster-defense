@@ -13,18 +13,20 @@ import (
 )
 
 type CanonTowerDefenseStaticStateFactory struct {
-	sessPointer   *campaign.Session
-	images        assets.Images
-	boxFactory    *gui_helpers.BoxFactory
-	buttonFactory *gui_helpers.ButtonFactory
+	sessPointer           *campaign.Session
+	images                assets.Images
+	boxFactory            *gui_helpers.BoxFactory
+	buttonFactory         *gui_helpers.ButtonFactory
+	quantityButtonFactory *gui_helpers.ButtonFactory
 }
 
 func NewCanonTowerDefenseStaticStateFactory(sesPointer *campaign.Session, images assets.Images) CanonTowerDefenseStaticStateFactory {
 	return CanonTowerDefenseStaticStateFactory{
-		sessPointer:   sesPointer,
-		images:        images,
-		boxFactory:    gui_helpers.NewBoxFactory(images.Box),
-		buttonFactory: gui_helpers.NewButtonFactory(images.Button),
+		sessPointer:           sesPointer,
+		images:                images,
+		boxFactory:            gui_helpers.NewBoxFactory(images.Box),
+		buttonFactory:         gui_helpers.NewButtonFactory(images.Button),
+		quantityButtonFactory: gui_helpers.NewQuantityButtonFactory(images.QuantityButton),
 	}
 }
 
@@ -72,5 +74,6 @@ func (sgs CanonTowerDefenseStaticStateFactory) shop() states.State {
 		data.HardcodedShopCatalog{},
 		sgs.boxFactory,
 		sgs.buttonFactory,
+		sgs.quantityButtonFactory,
 		sgs.images.ShopIcons)
 }

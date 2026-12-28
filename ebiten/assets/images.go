@@ -11,10 +11,11 @@ import (
 const BuildingsScale float64 = 2
 
 type Images struct {
-	Buildings *ebiten.Image
-	ShopIcons ShopIcons
-	Button    ButtonImages
-	Box       *ebiten.Image
+	Buildings      *ebiten.Image
+	ShopIcons      ShopIcons
+	Button         ButtonImages
+	QuantityButton ButtonImages
+	Box            *ebiten.Image
 }
 
 type ShopIcons struct {
@@ -40,6 +41,11 @@ func LoadImages() Images {
 			Normal:   DecodeImage(buttonNormal),
 			Pressed:  DecodeImage(buttonPressed),
 			Selected: DecodeImage(buttonSelected),
+		},
+		QuantityButton: ButtonImages{
+			Normal:   DecodeImage(QuantityButton),
+			Pressed:  DecodeImage(QuantityButtonPressed),
+			Selected: DecodeImage(QuantityButtonSelected),
 		},
 		Box: DecodeImage(backgroundBox),
 	}

@@ -14,14 +14,22 @@ import (
 // It shows "selected" while the mouse is over it, "pressed" if it's marked as pressed
 // (e.g. a completed level), and "normal" otherwise.
 type Button struct {
-	sprite  ebiten_sprite.EbitenSprite
-	images  assets.ButtonImages
-	label   string
-	pressed bool
+	sprite    ebiten_sprite.EbitenSprite
+	images    assets.ButtonImages
+	label     string
+	textScale float64
+	textColor color.Color
+	pressed   bool
+	disabled  bool
 }
 
 func (b *Button) Contains(p image.Point) bool {
 	return b.sprite.InBounds(p)
+}
+
+// SetDisabled only changes the look: it shows "pressed" and doesn't react to the mouse.
+func (b *Button) SetDisabled(disabled bool) {
+	b.disabled = disabled
 }
 
 func (b *Button) SetPressed(pressed bool) {
@@ -36,6 +44,8 @@ func (b *Button) Rect() image.Rectangle {
 // Touch screens have no hover.
 func (b *Button) Draw(screen *ebiten.Image) {
 	switch {
+	case b.disabled:
+		b.sprite.Image = b.images.Pressed
 	case b.Contains(image.Pt(ebiten.CursorPosition())):
 		b.sprite.Image = b.images.Selected
 	case b.pressed:
@@ -44,5 +54,5 @@ func (b *Button) Draw(screen *ebiten.Image) {
 		b.sprite.Image = b.images.Normal
 	}
 	b.sprite.Draw(screen)
-	DrawTextCentered(screen, b.label, basicfont.Face7x13, buttonTextScale, b.sprite.GetRectangle(), color.White)
+	DrawTextCentered(screen, b.label, basicfont.Face7x13, b.textScale, b.sprite.GetRectangle(), b.textColor)
 }
