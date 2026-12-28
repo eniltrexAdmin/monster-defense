@@ -14,8 +14,8 @@ const SerpentFly string = "serpent"
 func SlimeTemplate() monster.Template {
 	return monster.Template{
 		Name:         Slime,
-		HealthPoints: monster.HP(1),
-		Attack:       monster.Attack(1),
+		HealthPoints: monster.HP(3),
+		Attack:       monster.Attack(2),
 	}
 }
 
@@ -30,15 +30,15 @@ func SlimeEnemy() battle.Enemy {
 func SerpentFlyTemplate() monster.Template {
 	return monster.Template{
 		Name:         SerpentFly,
-		HealthPoints: monster.HP(3),
-		Attack:       monster.Attack(1),
+		HealthPoints: monster.HP(6),
+		Attack:       monster.Attack(3),
 	}
 }
 
 func SerpentFlyEnemy() battle.Enemy {
 	return battle.Enemy{
 		Template: SerpentFlyTemplate(),
-		Movement: battle.NewStraightMovement(1),
+		Movement: battle.NewStraightMovement(2),
 		Reward:   5,
 	}
 }
@@ -46,8 +46,8 @@ func SerpentFlyEnemy() battle.Enemy {
 func LizardFolkTemplate() monster.Template {
 	return monster.Template{
 		Name:         LizardFolk,
-		HealthPoints: monster.HP(5),
-		Attack:       monster.Attack(2),
+		HealthPoints: monster.HP(12),
+		Attack:       monster.Attack(5),
 	}
 }
 
@@ -62,8 +62,8 @@ func LizardFolkEnemy() battle.Enemy {
 func MedusaTemplate() monster.Template {
 	return monster.Template{
 		Name:         Medusa,
-		HealthPoints: monster.HP(20),
-		Attack:       monster.Attack(5),
+		HealthPoints: monster.HP(22),
+		Attack:       monster.Attack(8),
 	}
 }
 
@@ -79,7 +79,7 @@ func BeholderTemplate() monster.Template {
 	return monster.Template{
 		Name:         BeholderMonster,
 		HealthPoints: monster.HP(50),
-		Attack:       monster.Attack(4),
+		Attack:       monster.Attack(10),
 	}
 }
 
