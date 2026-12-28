@@ -38,7 +38,7 @@ func SerpentFlyTemplate() monster.Template {
 func SerpentFlyEnemy() battle.Enemy {
 	return battle.Enemy{
 		Template: SerpentFlyTemplate(),
-		Movement: battle.NewStraightMovement(2),
+		Movement: battle.NewStraightMovement(1),
 		Reward:   5,
 	}
 }
