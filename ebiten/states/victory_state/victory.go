@@ -70,10 +70,14 @@ func NewVictoryState(
 	enemyTeam *ebiten_monster.EbitenMonsterTeam,
 	game *battle.MonsterTDGame,
 	startingMoney campaign.Money,
+	firstWinBonus campaign.Money,
 ) *VictoryState {
 	ebiten_sound.Play(ebiten_sound.Victory)
 	kills := game.EnemiesKilled()
 	boxHeight := boxBaseHeight + len(kills)*moneyRowHeight
+	if firstWinBonus > 0 {
+		boxHeight += moneyRowHeight
+	}
 	box := boxFactory.NewBox(image.Rect(
 		(constants.ScreenWidth-boxWidth)/2,
 		(constants.ScreenHeight-boxHeight)/2,
@@ -101,11 +105,14 @@ func NewVictoryState(
 	for _, k := range kills {
 		addRow(fmt.Sprintf("%s: %d x %d", k.Name, k.Count, k.Reward), k.Total())
 	}
+	if firstWinBonus > 0 {
+		addRow("first win bonus", firstWinBonus)
+	}
 
 	top += totalGap
 	totalLine := image.Rect(inner.Min.X, top, inner.Max.X, top+2)
 	top += totalGap
-	addRow("total", startingMoney+game.MoneyEarned)
+	addRow("total", startingMoney+game.MoneyEarned+firstWinBonus)
 
 	return &VictoryState{
 		enemyTeam: enemyTeam,

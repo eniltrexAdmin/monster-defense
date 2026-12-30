@@ -1,8 +1,10 @@
 package level_selection
 
 import (
+	"canon-tower-defense/ebiten/constants"
 	"canon-tower-defense/ebiten/ebiten_sound"
 	"canon-tower-defense/ebiten/gui_helpers"
+	"canon-tower-defense/game/campaign"
 	"fmt"
 	"image"
 
@@ -24,26 +26,25 @@ type Level struct {
 	hover       bool
 }
 
-func NewLevelSet(completedLevels []bool, bf *gui_helpers.ButtonFactory) []*Level {
+func NewLevelSet(session *campaign.Session, bf *gui_helpers.ButtonFactory) []*Level {
 	var levels []*Level
-	for levelNumber, completed := range completedLevels {
-		levels = append(levels, NewEbitenLevel(levelNumber+1, completed, bf))
+	for i := range session.CompletedLevels {
+		number := i + 1
+		levels = append(levels, NewEbitenLevel(
+			number, session.IsLevelCompleted(number), session.IsLevelUnlocked(number), bf))
 	}
 	return levels
 }
 
-func NewEbitenLevel(levelNumber int, completed bool, bf *gui_helpers.ButtonFactory) *Level {
-	// 10 levels per column.
-	posX := 20
+func NewEbitenLevel(levelNumber int, completed bool, unlocked bool, bf *gui_helpers.ButtonFactory) *Level {
+	// Single column
+	posX := constants.ScreenWidth/2 - levelButtonWidth/2
 	row := levelNumber - 1
-	if levelNumber > 10 {
-		posX = 240
-		row = levelNumber - 11
-	}
 	posY := 10 + float64(row)*(levelButtonHeight+levelHeightPadding)
 
-	button := bf.NewButton(float64(posX), posY, fmt.Sprintf("LEVEL %d", levelNumber), levelButtonWidth)
+	button := bf.NewButton(posX, posY, fmt.Sprintf("LEVEL %d", levelNumber), levelButtonWidth)
 	button.SetPressed(completed)
+	button.SetDisabled(!unlocked)
 
 	return &Level{
 		LevelNumber: levelNumber,

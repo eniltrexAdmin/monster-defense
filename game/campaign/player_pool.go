@@ -6,6 +6,8 @@ import (
 	"slices"
 )
 
+const MaxMonsterTypes = 5
+
 // PlayerPool is the monsters the player can deploy in a level.
 // A slice keeps the order the level defines (the order they're shown in).
 // Templates are identified by name.
@@ -37,16 +39,20 @@ func NewPlayerPool() PlayerPool {
 }
 
 // AddMonsters adds n monsters of a template. Adding a template already in the pool adds to its count.
-func (pp *PlayerPool) AddMonsters(t monster.Template, n int) {
-	if am := pp.find(t.Name); am != nil {
-		am.totalNumber += n
-		return
+func (pp *PlayerPool) AddMonsters(t monster.Template, n int) error {
+	i := pp.slotFor(t.Name)
+	if i < 0 {
+		return fmt.Errorf("no room for %s: the pool has %d types already", t.Name, MaxMonsterTypes)
 	}
-	am := AvailableMonsters{
-		template:    t,
-		totalNumber: n,
+	if i == len(pp.AvailableMonsters) {
+		pp.AvailableMonsters = append(pp.AvailableMonsters, AvailableMonsters{template: t})
 	}
-	pp.AvailableMonsters = append(pp.AvailableMonsters, am)
+	slot := &pp.AvailableMonsters[i]
+	if slot.template.Name != t.Name {
+		*slot = AvailableMonsters{template: t} // takes the place of a type that ran out
+	}
+	slot.totalNumber += n
+	return nil
 }
 
 func (pp *PlayerPool) find(name string) *AvailableMonsters {
@@ -56,6 +62,25 @@ func (pp *PlayerPool) find(name string) *AvailableMonsters {
 		}
 	}
 	return nil
+}
+
+func (pp *PlayerPool) slotFor(name string) int {
+	own := slices.IndexFunc(pp.AvailableMonsters, func(am AvailableMonsters) bool {
+		return am.template.Name == name
+	})
+	if own >= 0 {
+		return own
+	}
+	if len(pp.AvailableMonsters) < MaxMonsterTypes {
+		return len(pp.AvailableMonsters)
+	}
+	return slices.IndexFunc(pp.AvailableMonsters, func(am AvailableMonsters) bool {
+		return am.totalNumber == 0
+	})
+}
+
+func (pp *PlayerPool) HasRoomFor(name string) bool {
+	return pp.slotFor(name) >= 0
 }
 
 func (pp *PlayerPool) Count(name string) int {

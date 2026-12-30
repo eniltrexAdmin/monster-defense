@@ -25,8 +25,10 @@ func (s *Session) BuyMonster(offer ShopOffer, quantity int) error {
 	if !s.CanBuy(offer, quantity) {
 		return fmt.Errorf("can't buy %d %s", quantity, offer.Template.Name)
 	}
+	if err := s.PlayerMonsters.AddMonsters(offer.Template, quantity); err != nil {
+		return err
+	}
 	s.CurrentMoney -= offer.PriceFor(quantity)
-	s.PlayerMonsters.AddMonsters(offer.Template, quantity)
 	return nil
 }
 
@@ -39,5 +41,8 @@ func (s *Session) CanAfford(offer ShopOffer, quantity int) bool {
 }
 
 func (s *Session) CanBuy(offer ShopOffer, quantity int) bool {
-	return quantity > 0 && s.IsUnlocked(offer) && s.CanAfford(offer, quantity)
+	return quantity > 0 &&
+		s.IsUnlocked(offer) &&
+		s.CanAfford(offer, quantity) &&
+		s.PlayerMonsters.HasRoomFor(offer.Template.Name)
 }

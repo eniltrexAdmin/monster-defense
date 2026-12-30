@@ -89,8 +89,14 @@ func (s *TurnState) Update(stack *states.StateStack, keys []ebiten.Key) error {
 func (s *TurnState) win(stack *states.StateStack) {
 	b := s.battle
 	b.sess.FinishBattle(b.game.RemainingPool())
-	b.sess.CompleteLevel(b.game.GetLeveL()-1, b.game.MoneyEarned)
-	stack.Switch(victory_state.NewVictoryState(b.boxFactory, b.moneyImage, b.enemyTeam, b.game, b.startingMoney))
+	b.firstWinBonus = b.sess.CompleteLevel(b.game.GetLeveL(), b.game.MoneyEarned)
+	stack.Switch(victory_state.NewVictoryState(
+		b.boxFactory,
+		b.moneyImage,
+		b.enemyTeam,
+		b.game,
+		b.startingMoney,
+		b.firstWinBonus))
 }
 
 func (s *TurnState) Draw(screen *ebiten.Image) {}

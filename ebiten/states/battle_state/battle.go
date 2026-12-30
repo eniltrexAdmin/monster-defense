@@ -36,6 +36,7 @@ type BattleState struct {
 	playButton         ebiten_pool.ActionButton
 	cancelButton       ebiten_pool.ActionButton
 	startingMoney      campaign.Money
+	firstWinBonus      campaign.Money
 	enemyTeam          *ebiten_monster.EbitenMonsterTeam
 	playerTeam         *ebiten_monster.EbitenMonsterTeam
 	boxFactory         *gui_helpers.BoxFactory
@@ -161,7 +162,7 @@ func (s *BattleState) Draw(screen *ebiten.Image) {
 	s.playerPool.Draw(screen)
 	s.cancelButton.SetPressed(!s.game.CanCancel()) // looks pressed when there's nothing to cancel
 	s.cancelButton.Draw(screen)
-	s.mc.Draw(screen, s.startingMoney+s.game.MoneyEarned)
+	s.mc.Draw(screen, s.startingMoney+s.game.MoneyEarned+s.firstWinBonus)
 	s.backButton.Draw(screen)
 	s.drawLevelNumber(screen)
 }

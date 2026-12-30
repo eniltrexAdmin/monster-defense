@@ -22,11 +22,24 @@ func (s *Session) FinishBattle(remaining PlayerPool) {
 	s.PlayerMonsters = remaining
 }
 
-func (s *Session) CompleteLevel(level int, moneyEarned Money) {
-	if level >= 0 && level < len(s.CompletedLevels) {
-		s.CompletedLevels[level] = true
+func (s *Session) IsLevelCompleted(level int) bool {
+	return level >= 1 && level <= len(s.CompletedLevels) && s.CompletedLevels[level-1]
+}
+
+func (s *Session) IsLevelUnlocked(level int) bool {
+	return level == 1 || s.IsLevelCompleted(level-1)
+}
+
+func (s *Session) CompleteLevel(level int, moneyEarned Money) Money {
+	var bonus Money
+	if !s.IsLevelCompleted(level) {
+		bonus = moneyEarned / 10
 	}
-	s.CurrentMoney = s.CurrentMoney + moneyEarned
+	if level >= 1 && level <= len(s.CompletedLevels) {
+		s.CompletedLevels[level-1] = true
+	}
+	s.CurrentMoney += moneyEarned + bonus
+	return bonus
 }
 
 func (s *Session) HighestCompletedLevel() int {

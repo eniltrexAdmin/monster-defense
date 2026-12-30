@@ -27,7 +27,7 @@ func NewLevelSelection(
 	bf *gui_helpers.ButtonFactory) LevelSelection {
 	state := LevelSelection{
 		sesPointer: sesPointer,
-		levels:     NewLevelSet(sesPointer.CompletedLevels, bf),
+		levels:     NewLevelSet(sesPointer, bf),
 		shop:       newShopSprite(buildings),
 		mc:         shared.NewMoneyCounter(moneyImage),
 	}
