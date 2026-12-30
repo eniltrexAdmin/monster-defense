@@ -4,13 +4,19 @@ import (
 	"canon-tower-defense/game/battle"
 )
 
-const TotalLevels int = 5
+const TotalLevels int = 8
 
 type HardcodedLevelGenerator struct{}
 
 // Generate returns the level; levels not made yet return Level1.
 func (lg HardcodedLevelGenerator) Generate(level int) (*battle.Battleground, battle.MonsterTeam) {
 	switch level {
+	case 8:
+		return Level8()
+	case 7:
+		return Level7()
+	case 6:
+		return Level6()
 	case 5:
 		return Level5()
 	case 4:
