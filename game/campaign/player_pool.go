@@ -40,18 +40,14 @@ func NewPlayerPool() PlayerPool {
 
 // AddMonsters adds n monsters of a template. Adding a template already in the pool adds to its count.
 func (pp *PlayerPool) AddMonsters(t monster.Template, n int) error {
-	i := pp.slotFor(t.Name)
-	if i < 0 {
+	if am := pp.find(t.Name); am != nil {
+		am.totalNumber += n
+		return nil
+	}
+	if len(pp.AvailableMonsters) >= MaxMonsterTypes {
 		return fmt.Errorf("no room for %s: the pool has %d types already", t.Name, MaxMonsterTypes)
 	}
-	if i == len(pp.AvailableMonsters) {
-		pp.AvailableMonsters = append(pp.AvailableMonsters, AvailableMonsters{template: t})
-	}
-	slot := &pp.AvailableMonsters[i]
-	if slot.template.Name != t.Name {
-		*slot = AvailableMonsters{template: t} // takes the place of a type that ran out
-	}
-	slot.totalNumber += n
+	pp.AvailableMonsters = append(pp.AvailableMonsters, AvailableMonsters{template: t, totalNumber: n})
 	return nil
 }
 
@@ -64,23 +60,8 @@ func (pp *PlayerPool) find(name string) *AvailableMonsters {
 	return nil
 }
 
-func (pp *PlayerPool) slotFor(name string) int {
-	own := slices.IndexFunc(pp.AvailableMonsters, func(am AvailableMonsters) bool {
-		return am.template.Name == name
-	})
-	if own >= 0 {
-		return own
-	}
-	if len(pp.AvailableMonsters) < MaxMonsterTypes {
-		return len(pp.AvailableMonsters)
-	}
-	return slices.IndexFunc(pp.AvailableMonsters, func(am AvailableMonsters) bool {
-		return am.totalNumber == 0
-	})
-}
-
 func (pp *PlayerPool) HasRoomFor(name string) bool {
-	return pp.slotFor(name) >= 0
+	return pp.find(name) != nil || len(pp.AvailableMonsters) < MaxMonsterTypes
 }
 
 func (pp *PlayerPool) Count(name string) int {
