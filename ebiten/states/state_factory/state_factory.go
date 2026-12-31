@@ -43,18 +43,18 @@ func (sgs CanonTowerDefenseStaticStateFactory) Create(stateName string, params .
 	}
 }
 
-func getLevel(params ...any) int {
+func getLevel(params ...any) campaign.Level {
 	if len(params) < 1 {
 		panic(fmt.Errorf("missing parameter: level"))
 	}
-	level, ok := params[0].(int)
+	level, ok := params[0].(campaign.Level)
 	if !ok {
 		panic(fmt.Errorf("invalid parameter type: level"))
 	}
 	return level
 }
 
-func (sgs CanonTowerDefenseStaticStateFactory) battleState(level int) states.State {
+func (sgs CanonTowerDefenseStaticStateFactory) battleState(level campaign.Level) states.State {
 	return battle_state.NewBattleState(
 		sgs.sessPointer,
 		level,

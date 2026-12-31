@@ -5,7 +5,6 @@ import (
 	"canon-tower-defense/game/campaign"
 	"canon-tower-defense/game/monster"
 	"fmt"
-	"slices"
 )
 
 type Turn int
@@ -22,34 +21,38 @@ const (
 	EnemyAttackPhase
 )
 
-type MonsterTDGame struct {
-	level        int
-	Battleground *Battleground
-	EnemyTeam    MonsterTeam
-	PlayerPool   *campaign.PlayerPool
-	PlayerTeam   MonsterTeam
-	Turns        []UserActions
-	turn         Turn
-	phase        Phase
-	deployed     []*Monster
-	played       []*Monster
-	MoneyEarned  campaign.Money
+type Battle struct {
+	level         campaign.Level
+	Battleground  *Battleground
+	EnemyTeam     MonsterTeam
+	PlayerPool    *campaign.PlayerPool
+	PlayerTeam    MonsterTeam
+	Turns         []UserActions
+	turn          Turn
+	phase         Phase
+	deployed      []*Monster
+	played        []*Monster
+	startingMoney campaign.Money
+	moneyEarned   campaign.Money
+	firstTime     bool // the level wasn't completed when the battle started
 }
 
 type LevelGenerator interface {
-	Generate(level int) (*Battleground, MonsterTeam)
+	Generate(level campaign.Level) (*Battleground, MonsterTeam)
 }
 
-func Start(lg LevelGenerator, level int, pp *campaign.PlayerPool) MonsterTDGame {
+func Start(lg LevelGenerator, level campaign.Level, sess *campaign.Session) Battle {
 	bg, enemies := lg.Generate(level)
 
-	return MonsterTDGame{
-		level:        level,
-		Battleground: bg,
-		EnemyTeam:    enemies,
-		PlayerPool:   pp.Clone(),
-		PlayerTeam:   NewPlayerTeam(bg),
-		phase:        PlayerActionPhase,
+	return Battle{
+		level:         level,
+		Battleground:  bg,
+		EnemyTeam:     enemies,
+		PlayerPool:    sess.PlayerMonsters.Clone(),
+		PlayerTeam:    NewPlayerTeam(bg),
+		phase:         PlayerActionPhase,
+		startingMoney: sess.CurrentMoney,
+		firstTime:     !sess.IsLevelCompleted(level),
 	}
 }
 
@@ -65,19 +68,19 @@ func (e DomainEvent) OccurredOn() string {
 	return e.occurredOn
 }
 
-func (g *MonsterTDGame) CanCancel() bool {
+func (g *Battle) CanCancel() bool {
 	return len(g.deployed) > 0
 }
 
-func (g *MonsterTDGame) CurrentTurn() Turn {
+func (g *Battle) CurrentTurn() Turn {
 	return g.turn
 }
 
-func (g *MonsterTDGame) CurrentPhase() Phase {
+func (g *Battle) CurrentPhase() Phase {
 	return g.phase
 }
 
-func (g *MonsterTDGame) checkPhase(expected Phase) {
+func (g *Battle) checkPhase(expected Phase) {
 	if g.phase != expected {
 		panic(fmt.Sprintf("wrong phase: expected %d, game is in %d", expected, g.phase))
 	}
@@ -87,7 +90,7 @@ func (g *MonsterTDGame) checkPhase(expected Phase) {
 // in the given column. It fails, and the pool keeps the monster, if none is left
 // or the square is taken. The player can deploy several monsters before EndPlayerAction.
 // This is like a domain service, modifying two aggregate roots at once. atomically.
-func (g *MonsterTDGame) PlayerDeployMonster(template monster.Template, c BattleGroundColumn) error {
+func (g *Battle) PlayerDeployMonster(template monster.Template, c BattleGroundColumn) error {
 	g.checkPhase(PlayerActionPhase)
 	monsterTaken, err := g.PlayerPool.TakeMonster(template.Name)
 	if err != nil {
@@ -102,7 +105,7 @@ func (g *MonsterTDGame) PlayerDeployMonster(template monster.Template, c BattleG
 	return nil
 }
 
-func (g *MonsterTDGame) CancelDeployments() {
+func (g *Battle) CancelDeployments() {
 	g.checkPhase(PlayerActionPhase)
 	for _, m := range g.deployed {
 		g.PlayerTeam.leave(m)
@@ -111,20 +114,20 @@ func (g *MonsterTDGame) CancelDeployments() {
 	g.deployed = nil
 }
 
-func (g *MonsterTDGame) EndPlayerAction() {
+func (g *Battle) EndPlayerAction() {
 	g.checkPhase(PlayerActionPhase)
 	g.played = append(g.played, g.deployed...)
 	g.deployed = nil
 	g.phase = PlayerMovePhase
 }
 
-func (g *MonsterTDGame) PlayerTeamMoves() {
+func (g *Battle) PlayerTeamMoves() {
 	g.checkPhase(PlayerMovePhase)
 	g.PlayerTeam.charge()
 	g.phase = PlayerAttackPhase
 }
 
-func (g *MonsterTDGame) PlayerTeamAttacks() []MonsterAttacked {
+func (g *Battle) PlayerTeamAttacks() []MonsterAttacked {
 	g.checkPhase(PlayerAttackPhase)
 	attacks := g.PlayerTeam.attack(g.turn)
 	g.collectRewards(attacks)
@@ -132,22 +135,22 @@ func (g *MonsterTDGame) PlayerTeamAttacks() []MonsterAttacked {
 	return attacks
 }
 
-func (g *MonsterTDGame) collectRewards(attacks []MonsterAttacked) {
+func (g *Battle) collectRewards(attacks []MonsterAttacked) {
 	for _, a := range attacks {
 		if a.Killed {
-			g.MoneyEarned += a.Target.MoneyReward
+			g.moneyEarned += a.Target.MoneyReward
 		}
 	}
 }
 
-func (g *MonsterTDGame) EnemyTeamMoves() {
+func (g *Battle) EnemyTeamMoves() {
 	g.checkPhase(EnemyMovePhase)
 	g.EnemyTeam.charge()
 	g.phase = EnemyAttackPhase
 }
 
 // EnemyTeamAttacks is the last step of the turn: afterward it's the player's turn again.
-func (g *MonsterTDGame) EnemyTeamAttacks() []MonsterAttacked {
+func (g *Battle) EnemyTeamAttacks() []MonsterAttacked {
 	g.checkPhase(EnemyAttackPhase)
 	attacks := g.EnemyTeam.attack(g.turn)
 	g.turn++
@@ -157,12 +160,12 @@ func (g *MonsterTDGame) EnemyTeamAttacks() []MonsterAttacked {
 }
 
 // EnemiesDefeated the player wins when no enemy is alive.
-func (g *MonsterTDGame) EnemiesDefeated() bool {
+func (g *Battle) EnemiesDefeated() bool {
 	return !g.EnemyTeam.AnyAlive()
 }
 
 // EnemyReachedBase the player loses when a living enemy walks past row 0.
-func (g *MonsterTDGame) EnemyReachedBase() bool {
+func (g *Battle) EnemyReachedBase() bool {
 	for _, m := range g.EnemyTeam.Monsters {
 		if m.IsAlive() && m.CurrentPosition.Row < 0 {
 			return true
@@ -171,58 +174,15 @@ func (g *MonsterTDGame) EnemyReachedBase() bool {
 	return false
 }
 
-// End battle functions
-
-type Kills struct {
-	Name   string
-	Reward campaign.Money
-	Count  int
+func (g *Battle) GetLevel() campaign.Level {
+	return g.level
 }
 
-func (k Kills) Total() campaign.Money {
-	return k.Reward * campaign.Money(k.Count)
+type BattleStarted struct {
+	DomainEvent
 }
 
-func (g *MonsterTDGame) EnemiesKilled() []Kills {
-	var kills []Kills
-	for _, m := range g.EnemyTeam.Monsters {
-		if m.IsAlive() {
-			continue
-		}
-		i := slices.IndexFunc(kills, func(k Kills) bool {
-			return k.Name == m.Name && k.Reward == m.MoneyReward
-		})
-		if i < 0 {
-			kills = append(kills, Kills{Name: m.Name, Reward: m.MoneyReward})
-			i = len(kills) - 1
-		}
-		kills[i].Count++
-	}
-	return kills
-}
-
-func (g *MonsterTDGame) Survivors() []string {
-	var names []string
-	for _, m := range g.played {
-		if m.IsAlive() {
-			names = append(names, m.Name)
-		}
-	}
-	return names
-}
-
-func (g *MonsterTDGame) RemainingPool() campaign.PlayerPool {
-	pool := g.PlayerPool.Clone()
-	for _, m := range g.deployed {
-		pool.ReturnMonster(m.Name)
-	}
-	for _, name := range g.Survivors() {
-		pool.ReturnMonster(name)
-	}
-	return *pool
-}
-
-func (g *MonsterTDGame) printBattleGround() {
+func (g *Battle) printBattleGround() {
 	for _, m := range g.EnemyTeam.Monsters {
 		debug.Printf("enemy %s at row %d column %d, life %d/%d", m.Name,
 			m.CurrentPosition.Row, m.CurrentPosition.Column, m.HealthPoints, m.MaxLife)
@@ -231,12 +191,4 @@ func (g *MonsterTDGame) printBattleGround() {
 		debug.Printf("player %s at row %d column %d, life %d/%d", m.Name,
 			m.CurrentPosition.Row, m.CurrentPosition.Column, m.HealthPoints, m.MaxLife)
 	}
-}
-
-func (g *MonsterTDGame) GetLeveL() int {
-	return g.level
-}
-
-type BattleStarted struct {
-	DomainEvent
 }

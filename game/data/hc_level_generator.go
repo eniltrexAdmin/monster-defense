@@ -2,6 +2,7 @@ package data
 
 import (
 	"canon-tower-defense/game/battle"
+	"canon-tower-defense/game/campaign"
 )
 
 const TotalLevels int = 8
@@ -9,8 +10,8 @@ const TotalLevels int = 8
 type HardcodedLevelGenerator struct{}
 
 // Generate returns the level; levels not made yet return Level1.
-func (lg HardcodedLevelGenerator) Generate(level int) (*battle.Battleground, battle.MonsterTeam) {
-	switch level {
+func (lg HardcodedLevelGenerator) Generate(level campaign.Level) (*battle.Battleground, battle.MonsterTeam) {
+	switch level.Number() {
 	case 8:
 		return Level8()
 	case 7:

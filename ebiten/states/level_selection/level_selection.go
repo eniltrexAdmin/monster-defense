@@ -53,7 +53,7 @@ func (p LevelSelection) Update(stack *states.StateStack, keys []ebiten.Key) erro
 
 	if selectedLevel := p.GetSelectedLevel(point); selectedLevel != nil {
 		ebiten_sound.Play(ebiten_sound.SelectLevel)
-		GoBattle(stack, selectedLevel.LevelNumber)
+		GoBattle(stack, selectedLevel.level)
 		return nil
 	}
 	if p.shopSelected(point) {
@@ -64,7 +64,7 @@ func (p LevelSelection) Update(stack *states.StateStack, keys []ebiten.Key) erro
 
 func (p LevelSelection) GetSelectedLevel(point image.Point) *Level {
 	for _, level := range p.levels {
-		if level.enabled && level.InBounds(point) {
+		if level.IsSelectedBy(point) {
 			return level
 		}
 	}
@@ -75,7 +75,7 @@ func (p LevelSelection) shopSelected(po image.Point) bool {
 	return p.shop.InBounds(po)
 }
 
-func GoBattle(stack *states.StateStack, level int) {
+func GoBattle(stack *states.StateStack, level campaign.Level) {
 	bs := stack.StateFactory.Create(states.BattleStateName, level)
 	stack.Switch(bs)
 }

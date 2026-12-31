@@ -55,6 +55,22 @@ type moneyRow struct {
 	amount shared.IconLabel
 }
 
+type gain struct {
+	label  string
+	amount campaign.Money
+}
+
+func gainsOf(report battle.VictoryReport) []gain {
+	var gains []gain
+	for _, k := range report.Kills {
+		gains = append(gains, gain{fmt.Sprintf("%s: %d x %d", k.Name, k.Count, k.Reward), k.Total()})
+	}
+	if report.FirstWinBonus > 0 {
+		gains = append(gains, gain{"First win bonus", report.FirstWinBonus})
+	}
+	return gains
+}
+
 type VictoryState struct {
 	enemyTeam *ebiten_monster.EbitenMonsterTeam // to finish the dying animations
 	box       gui_helpers.Box
@@ -68,16 +84,11 @@ func NewVictoryState(
 	boxFactory *gui_helpers.BoxFactory,
 	moneyImage *ebiten.Image,
 	enemyTeam *ebiten_monster.EbitenMonsterTeam,
-	game *battle.MonsterTDGame,
-	startingMoney campaign.Money,
-	firstWinBonus campaign.Money,
+	report battle.VictoryReport,
 ) *VictoryState {
 	ebiten_sound.Play(ebiten_sound.Victory)
-	kills := game.EnemiesKilled()
-	boxHeight := boxBaseHeight + len(kills)*moneyRowHeight
-	if firstWinBonus > 0 {
-		boxHeight += moneyRowHeight
-	}
+	gains := gainsOf(report)
+	boxHeight := boxBaseHeight + len(gains)*moneyRowHeight
 	box := boxFactory.NewBox(image.Rect(
 		(constants.ScreenWidth-boxWidth)/2,
 		(constants.ScreenHeight-boxHeight)/2,
@@ -101,24 +112,21 @@ func NewVictoryState(
 		top += moneyRowHeight
 	}
 
-	addRow("current money", startingMoney)
-	for _, k := range kills {
-		addRow(fmt.Sprintf("%s: %d x %d", k.Name, k.Count, k.Reward), k.Total())
-	}
-	if firstWinBonus > 0 {
-		addRow("first win bonus", firstWinBonus)
+	addRow("current money", report.StartingMoney)
+	for _, g := range gains {
+		addRow(g.label, g.amount)
 	}
 
 	top += totalGap
 	totalLine := image.Rect(inner.Min.X, top, inner.Max.X, top+2)
 	top += totalGap
-	addRow("total", startingMoney+game.MoneyEarned+firstWinBonus)
+	addRow("total", report.TotalMoney)
 
 	return &VictoryState{
 		enemyTeam: enemyTeam,
 		box:       box,
 		inner:     inner,
-		survivors: newSurvivorGroups(game.Survivors(), inner),
+		survivors: newSurvivorGroups(report.Survivors, inner),
 		moneyRows: rows,
 		totalLine: totalLine,
 	}

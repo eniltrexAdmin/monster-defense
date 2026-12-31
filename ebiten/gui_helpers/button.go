@@ -10,6 +10,8 @@ import (
 	"golang.org/x/image/font/basicfont"
 )
 
+const disabledAlpha = 0.4
+
 // Button is a button image with a label on it, always the same size.
 // It shows "selected" while the mouse is over it, "pressed" if it's marked as pressed
 // (e.g. a completed level), and "normal" otherwise.
@@ -27,7 +29,11 @@ func (b *Button) Contains(p image.Point) bool {
 	return b.sprite.InBounds(p)
 }
 
-// SetDisabled only changes the look: it shows "pressed" and doesn't react to the mouse.
+
+func (b *Button) IsClicked(p image.Point) bool {
+	return !b.disabled && b.Contains(p)
+}
+
 func (b *Button) SetDisabled(disabled bool) {
 	b.disabled = disabled
 }
@@ -43,9 +49,11 @@ func (b *Button) Rect() image.Rectangle {
 // Draw picks the image: hovering wins over pressed, so a completed level still reacts to the mouse.
 // Touch screens have no hover.
 func (b *Button) Draw(screen *ebiten.Image) {
+	alpha := 1.0
 	switch {
 	case b.disabled:
-		b.sprite.Image = b.images.Pressed
+		b.sprite.Image = b.images.Normal
+		alpha = disabledAlpha
 	case b.Contains(image.Pt(ebiten.CursorPosition())):
 		b.sprite.Image = b.images.Selected
 	case b.pressed:
@@ -53,6 +61,16 @@ func (b *Button) Draw(screen *ebiten.Image) {
 	default:
 		b.sprite.Image = b.images.Normal
 	}
-	b.sprite.Draw(screen)
-	DrawTextCentered(screen, b.label, basicfont.Face7x13, b.textScale, b.sprite.GetRectangle(), b.textColor)
+	b.sprite.DrawWithFade(screen, float32(alpha))
+	DrawTextCentered(screen, b.label, basicfont.Face7x13, b.textScale, b.sprite.GetRectangle(), fadeColor(b.textColor, alpha))
+}
+
+func fadeColor(c color.Color, alpha float64) color.Color {
+	r, g, bl, a := c.RGBA()
+	return color.RGBA64{
+		R: uint16(float64(r) * alpha),
+		G: uint16(float64(g) * alpha),
+		B: uint16(float64(bl) * alpha),
+		A: uint16(float64(a) * alpha),
+	}
 }

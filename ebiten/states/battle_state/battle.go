@@ -26,7 +26,7 @@ import (
 )
 
 type BattleState struct {
-	game               *battle.MonsterTDGame
+	game               *battle.Battle
 	sess               *campaign.Session
 	ebitenBattleGround ebiten_background.EbitenBattleGround
 	mc                 shared.MoneyCounter
@@ -45,13 +45,13 @@ type BattleState struct {
 
 func NewBattleState(
 	sesPointer *campaign.Session,
-	level int,
+	level campaign.Level,
 	moneyImage *ebiten.Image,
 	buildings *ebiten.Image,
 	buttonFactory *gui_helpers.ButtonFactory,
 	boxFactory *gui_helpers.BoxFactory,
 ) *BattleState {
-	g := battle.Start(data.HardcodedLevelGenerator{}, level, &sesPointer.PlayerMonsters)
+	g := battle.Start(data.HardcodedLevelGenerator{}, level, sesPointer)
 
 	layout := ebiten_monster.NewBoardLayout(g.Battleground)
 
@@ -101,7 +101,7 @@ func (s *BattleState) Update(stack *states.StateStack, keys []ebiten.Key) error 
 		}
 
 		if s.backButton.Contains(st.CurrentPosition()) {
-			s.sess.FinishBattle(s.game.RemainingPool())
+			s.game.ReturnMonsters(s.sess)
 			goBack(stack)
 			return nil
 		}
@@ -162,14 +162,14 @@ func (s *BattleState) Draw(screen *ebiten.Image) {
 	s.playerPool.Draw(screen)
 	s.cancelButton.SetPressed(!s.game.CanCancel()) // looks pressed when there's nothing to cancel
 	s.cancelButton.Draw(screen)
-	s.mc.Draw(screen, s.startingMoney+s.game.MoneyEarned+s.firstWinBonus)
+	s.mc.Draw(screen, s.game.CurrentMoney())
 	s.backButton.Draw(screen)
 	s.drawLevelNumber(screen)
 }
 
 func (s *BattleState) drawLevelNumber(screen *ebiten.Image) {
 	const scale = 1.5
-	label := fmt.Sprintf("LEVEL %d", s.game.GetLeveL())
+	label := fmt.Sprintf("LEVEL %d", s.game.GetLevel())
 	area := image.Rect(0, constants.ScreenHeight-40, constants.ScreenWidth, constants.ScreenHeight-10)
 	gui_helpers.DrawTextCentered(screen, label, basicfont.Face7x13, scale, area, color.White)
 }

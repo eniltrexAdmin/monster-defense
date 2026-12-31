@@ -20,53 +20,46 @@ const (
 // Level is the button of one level: pressed when it's completed, and it plays a sound
 // when the mouse comes over it.
 type Level struct {
-	LevelNumber int
-	button      *gui_helpers.Button
-	enabled     bool
-	hover       bool
+	level  campaign.Level
+	button *gui_helpers.Button
+	hover  bool
 }
 
 func NewLevelSet(session *campaign.Session, bf *gui_helpers.ButtonFactory) []*Level {
 	var levels []*Level
-	for i := range session.CompletedLevels {
-		number := i + 1
+	for _, level := range session.Levels() {
 		levels = append(levels, NewEbitenLevel(
-			number, session.IsLevelCompleted(number), session.IsLevelUnlocked(number), bf))
+			level, session.IsLevelCompleted(level), session.IsLevelUnlocked(level), bf))
 	}
 	return levels
 }
 
-func NewEbitenLevel(levelNumber int, completed bool, unlocked bool, bf *gui_helpers.ButtonFactory) *Level {
+func NewEbitenLevel(level campaign.Level, completed bool, unlocked bool, bf *gui_helpers.ButtonFactory) *Level {
 	// Single column
 	posX := constants.ScreenWidth/2 - levelButtonWidth/2
-	row := levelNumber - 1
+	row := level.Number() - 1
 	posY := 10 + float64(row)*(levelButtonHeight+levelHeightPadding)
 
-	button := bf.NewButton(posX, posY, fmt.Sprintf("LEVEL %d", levelNumber), levelButtonWidth)
+	button := bf.NewButton(posX, posY, fmt.Sprintf("LEVEL %d", level.Number()), levelButtonWidth)
 	button.SetPressed(completed)
 	button.SetDisabled(!unlocked)
-
 	return &Level{
-		LevelNumber: levelNumber,
-		button:      button,
-		enabled:     true, // leaving enabled maybe for the future...yeah I know yagni.
+		level:  level,
+		button: button,
 	}
 }
 
-func (l *Level) InBounds(p image.Point) bool {
-	return l.button.Contains(p)
+func (l *Level) IsSelectedBy(p image.Point) bool {
+	return l.button.IsClicked(p)
 }
 
 // Update plays the hover sound when the mouse comes over the level.
 func (l *Level) Update(p image.Point) {
-	if !l.enabled {
-		return
-	}
-	inBounds := l.InBounds(p)
-	if inBounds && !l.hover {
+	hover := l.IsSelectedBy(p)
+	if hover && !l.hover {
 		ebiten_sound.Play(ebiten_sound.HoverLevel)
 	}
-	l.hover = inBounds
+	l.hover = hover
 }
 
 func (l *Level) Draw(screen *ebiten.Image) {

@@ -84,6 +84,10 @@ func (b *EbitenSprite) GetRectangle() image.Rectangle {
 }
 
 func (b *EbitenSprite) Draw(screen *ebiten.Image) {
+	b.DrawWithFade(screen, 1)
+}
+
+func (b *EbitenSprite) DrawWithFade(screen *ebiten.Image, alpha float32) {
 	if b.Image == nil {
 		vector.DrawFilledRect(screen,
 			float32(b.PosX),
@@ -92,12 +96,13 @@ func (b *EbitenSprite) Draw(screen *ebiten.Image) {
 			float32(b.height),
 			color.White,
 			false)
-	} else {
-		op := ebiten.DrawImageOptions{}
-		op.GeoM.Scale(b.imageScale, b.imageScale)
-		op.GeoM.Translate(b.PosX, b.PosY)
-		screen.DrawImage(b.Image, &op)
+		return
 	}
+	op := ebiten.DrawImageOptions{}
+	op.ColorScale.ScaleAlpha(alpha)
+	op.GeoM.Scale(b.imageScale, b.imageScale)
+	op.GeoM.Translate(b.PosX, b.PosY)
+	screen.DrawImage(b.Image, &op)
 }
 
 func (b *EbitenSprite) DrawDebug(screen *ebiten.Image) {
