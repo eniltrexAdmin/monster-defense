@@ -11,6 +11,7 @@ import (
 	"canon-tower-defense/game/data"
 	"errors"
 	"log"
+	"os"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
@@ -23,7 +24,7 @@ type EbitenGame struct {
 
 func NewGame() EbitenGame {
 	worlds := data.Worlds()
-	sess := campaign.NewSession(worlds)
+	sess := newSession(worlds)
 	ebiten_sound.Load()
 
 	factory := state_factory.NewMonsterTowerDefenseStaticStateFactory(&sess, assets.LoadImages())
@@ -35,6 +36,13 @@ func NewGame() EbitenGame {
 		keys:       make([]ebiten.Key, 0),
 		stateStack: &stateStack,
 	}
+}
+
+func newSession(worlds []campaign.World) campaign.Session {
+	if os.Getenv("DEV") != "" {
+		return campaign.NewDevSession(worlds)
+	}
+	return campaign.NewSession(worlds)
 }
 
 func (g *EbitenGame) Update() error {

@@ -10,6 +10,9 @@ target:
 local-start:
 	go run -tags debug ./ebiten
 
+local-start-dev:
+	DEV=1  go run -tags debug ./ebiten
+
 local-build:
 	docker build -t game-builder -f cicd/Dockerfile .
 	docker create --name game-builder-container game-builder ls -lah /app/

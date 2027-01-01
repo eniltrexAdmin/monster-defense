@@ -33,7 +33,7 @@ func (s *Session) BuyMonster(offer ShopOffer, quantity int) error {
 }
 
 func (s *Session) IsUnlocked(offer ShopOffer) bool {
-	return s.HighestCompletedLevel() >= offer.RequiredLevel
+	return s.progressStrategy.isOfferUnlocked(s, offer)
 }
 
 func (s *Session) CanAfford(offer ShopOffer, quantity int) bool {

@@ -1,22 +1,33 @@
 package campaign
 
 const InitialMoney Money = 10
+const devMoney Money = 1000
 
 type Money int
 
 type Session struct {
-	worlds          []World
-	completedLevels map[Level]bool
-	CurrentMoney    Money
-	PlayerMonsters  PlayerPool
+	worlds           []World
+	completedLevels  map[Level]bool
+	CurrentMoney     Money
+	PlayerMonsters   PlayerPool
+	progressStrategy progressStrategy
 }
 
 func NewSession(worlds []World) Session {
+	return newSession(worlds, InitialMoney, regularProgress{})
+}
+
+func NewDevSession(worlds []World) Session {
+	return newSession(worlds, devMoney, openProgress{})
+}
+
+func newSession(worlds []World, money Money, rules progressStrategy) Session {
 	return Session{
-		worlds:          worlds,
-		completedLevels: make(map[Level]bool),
-		CurrentMoney:    InitialMoney,
-		PlayerMonsters:  NewPlayerPool(),
+		worlds:           worlds,
+		completedLevels:  make(map[Level]bool),
+		progressStrategy: rules,
+		CurrentMoney:     money,
+		PlayerMonsters:   NewPlayerPool(),
 	}
 }
 
@@ -31,18 +42,11 @@ func (s *Session) IsLevelCompleted(level Level) bool {
 }
 
 func (s *Session) IsWorldUnlocked(world World) bool {
-	if world.number == 1 {
-		return true
-	}
-	previous := s.worlds[world.number-2] // world 1 is at index 0
-	return s.IsLevelCompleted(previous.lastLevel())
+	return s.progressStrategy.isWorldUnlocked(s, world)
 }
 
 func (s *Session) IsLevelUnlocked(level Level) bool {
-	if level.isFirst() {
-		return s.IsWorldUnlocked(level.world)
-	}
-	return s.IsLevelCompleted(level.previous())
+	return s.progressStrategy.isLevelUnlocked(s, level)
 }
 
 // CompleteLevel registers a win: the level is done, the money is paid and the monsters left come back.
