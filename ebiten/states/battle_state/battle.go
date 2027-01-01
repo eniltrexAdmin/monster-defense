@@ -102,7 +102,7 @@ func (s *BattleState) Update(stack *states.StateStack, keys []ebiten.Key) error 
 
 		if s.backButton.Contains(st.CurrentPosition()) {
 			s.game.ReturnMonsters(s.sess)
-			goBack(stack)
+			goBack(stack, s.game.GetLevel().World())
 			return nil
 		}
 		s.playerPool.StrokeStart(st)
@@ -126,8 +126,8 @@ func (s *BattleState) Update(stack *states.StateStack, keys []ebiten.Key) error 
 	return nil
 }
 
-func goBack(stack *states.StateStack) {
-	st := stack.StateFactory.Create(states.LevelSelectionStateName, stack)
+func goBack(stack *states.StateStack, world campaign.World) {
+	st := stack.StateFactory.LevelSelectionState(world)
 	stack.Pop()
 	stack.Switch(st)
 }
@@ -169,7 +169,7 @@ func (s *BattleState) Draw(screen *ebiten.Image) {
 
 func (s *BattleState) drawLevelNumber(screen *ebiten.Image) {
 	const scale = 1.5
-	label := fmt.Sprintf("LEVEL %d", s.game.GetLevel())
+	label := fmt.Sprintf("LEVEL %d", s.game.GetLevel().Number())
 	area := image.Rect(0, constants.ScreenHeight-40, constants.ScreenWidth, constants.ScreenHeight-10)
 	gui_helpers.DrawTextCentered(screen, label, basicfont.Face7x13, scale, area, color.White)
 }

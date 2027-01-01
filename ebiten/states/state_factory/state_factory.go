@@ -9,10 +9,9 @@ import (
 	"canon-tower-defense/ebiten/states/shop"
 	"canon-tower-defense/game/campaign"
 	"canon-tower-defense/game/data"
-	"fmt"
 )
 
-type CanonTowerDefenseStaticStateFactory struct {
+type MonsterDefenseStaticStateFactory struct {
 	sessPointer           *campaign.Session
 	images                assets.Images
 	boxFactory            *gui_helpers.BoxFactory
@@ -20,8 +19,8 @@ type CanonTowerDefenseStaticStateFactory struct {
 	quantityButtonFactory *gui_helpers.ButtonFactory
 }
 
-func NewCanonTowerDefenseStaticStateFactory(sesPointer *campaign.Session, images assets.Images) CanonTowerDefenseStaticStateFactory {
-	return CanonTowerDefenseStaticStateFactory{
+func NewCanonTowerDefenseStaticStateFactory(sesPointer *campaign.Session, images assets.Images) MonsterDefenseStaticStateFactory {
+	return MonsterDefenseStaticStateFactory{
 		sessPointer:           sesPointer,
 		images:                images,
 		boxFactory:            gui_helpers.NewBoxFactory(images.Box),
@@ -30,31 +29,7 @@ func NewCanonTowerDefenseStaticStateFactory(sesPointer *campaign.Session, images
 	}
 }
 
-func (sgs CanonTowerDefenseStaticStateFactory) Create(stateName string, params ...any) states.State {
-	switch stateName {
-	case states.BattleStateName:
-		return sgs.battleState(getLevel(params...))
-	case states.LevelSelectionStateName:
-		return sgs.levelSelection()
-	case states.ShopStateName:
-		return sgs.shop()
-	default:
-		panic(fmt.Sprintf("Unknown state name: %s", stateName))
-	}
-}
-
-func getLevel(params ...any) campaign.Level {
-	if len(params) < 1 {
-		panic(fmt.Errorf("missing parameter: level"))
-	}
-	level, ok := params[0].(campaign.Level)
-	if !ok {
-		panic(fmt.Errorf("invalid parameter type: level"))
-	}
-	return level
-}
-
-func (sgs CanonTowerDefenseStaticStateFactory) battleState(level campaign.Level) states.State {
+func (sgs MonsterDefenseStaticStateFactory) BattleState(level campaign.Level) states.State {
 	return battle_state.NewBattleState(
 		sgs.sessPointer,
 		level,
@@ -64,11 +39,11 @@ func (sgs CanonTowerDefenseStaticStateFactory) battleState(level campaign.Level)
 		sgs.boxFactory)
 }
 
-func (sgs CanonTowerDefenseStaticStateFactory) levelSelection() states.State {
-	return level_selection.NewLevelSelection(sgs.sessPointer, sgs.images.Buildings, sgs.images.ShopIcons.Money, sgs.buttonFactory)
+func (sgs MonsterDefenseStaticStateFactory) LevelSelectionState(world campaign.World) states.State {
+	return level_selection.NewLevelSelection(sgs.sessPointer, world, sgs.images.Buildings, sgs.images.ShopIcons.Money, sgs.buttonFactory)
 }
 
-func (sgs CanonTowerDefenseStaticStateFactory) shop() states.State {
+func (sgs MonsterDefenseStaticStateFactory) ShopState() states.State {
 	return shop.NewShop(
 		sgs.sessPointer,
 		data.HardcodedShopCatalog{},

@@ -72,7 +72,7 @@ func (s *TurnState) Update(stack *states.StateStack, keys []ebiten.Key) error {
 	}
 	if b.game.EnemyReachedBase() {
 		b.game.ReturnMonsters(b.sess)
-		stack.Switch(game_over_state.NewGameOverState(b.enemyTeam))
+		stack.Switch(game_over_state.NewGameOverState(b.enemyTeam, b.game.GetLevel().World()))
 		return nil
 	}
 
@@ -89,7 +89,12 @@ func (s *TurnState) Update(stack *states.StateStack, keys []ebiten.Key) error {
 func (s *TurnState) win(stack *states.StateStack) {
 	b := s.battle
 	b.game.RegisterWin(b.sess)
-	stack.Switch(victory_state.NewVictoryState(b.boxFactory, b.moneyImage, b.enemyTeam, b.game.VictoryReport()))
+	stack.Switch(victory_state.NewVictoryState(
+		b.boxFactory,
+		b.moneyImage,
+		b.enemyTeam,
+		b.game.VictoryReport(),
+		b.game.GetLevel().World()))
 }
 
 func (s *TurnState) Draw(screen *ebiten.Image) {}

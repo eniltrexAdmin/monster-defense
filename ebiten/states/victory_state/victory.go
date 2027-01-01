@@ -73,6 +73,7 @@ func gainsOf(report battle.VictoryReport) []gain {
 
 type VictoryState struct {
 	enemyTeam *ebiten_monster.EbitenMonsterTeam // to finish the dying animations
+	world     campaign.World
 	box       gui_helpers.Box
 	inner     image.Rectangle
 	survivors []*survivorGroup
@@ -85,6 +86,7 @@ func NewVictoryState(
 	moneyImage *ebiten.Image,
 	enemyTeam *ebiten_monster.EbitenMonsterTeam,
 	report battle.VictoryReport,
+	world campaign.World,
 ) *VictoryState {
 	ebiten_sound.Play(ebiten_sound.Victory)
 	gains := gainsOf(report)
@@ -124,6 +126,7 @@ func NewVictoryState(
 
 	return &VictoryState{
 		enemyTeam: enemyTeam,
+		world:     world,
 		box:       box,
 		inner:     inner,
 		survivors: newSurvivorGroups(report.Survivors, inner),
@@ -173,7 +176,7 @@ func (s *VictoryState) Update(stack *states.StateStack, keys []ebiten.Key) error
 	}
 
 	if _, pressed := ebiten_sprite.EbitenStrokeStarted(); pressed {
-		st := stack.StateFactory.Create(states.LevelSelectionStateName, stack)
+		st := stack.StateFactory.LevelSelectionState(s.world)
 		stack.Pop()
 		stack.Pop()
 		stack.Switch(st)

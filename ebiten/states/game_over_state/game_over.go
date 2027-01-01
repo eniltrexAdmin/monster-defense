@@ -6,6 +6,7 @@ import (
 	"canon-tower-defense/ebiten/ebiten_sprite"
 	"canon-tower-defense/ebiten/states"
 	"canon-tower-defense/ebiten/states/battle_state/ebiten_monster"
+	"canon-tower-defense/game/campaign"
 	"fmt"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -16,12 +17,14 @@ import (
 
 type GameOverState struct {
 	ebitenMonsterTeam *ebiten_monster.EbitenMonsterTeam
+	world             campaign.World
 }
 
-func NewGameOverState(ebitenMonsterTeam *ebiten_monster.EbitenMonsterTeam) *GameOverState {
+func NewGameOverState(ebitenMonsterTeam *ebiten_monster.EbitenMonsterTeam, world campaign.World) *GameOverState {
 	ebiten_sound.Play(ebiten_sound.GameOver)
 	return &GameOverState{
 		ebitenMonsterTeam: ebitenMonsterTeam,
+		world:             world,
 	}
 }
 
@@ -35,7 +38,7 @@ func (s *GameOverState) Update(stack *states.StateStack, keys []ebiten.Key) erro
 	_, pressed := ebiten_sprite.EbitenStrokeStarted()
 
 	if pressed {
-		st := stack.StateFactory.Create(states.LevelSelectionStateName, stack)
+		st := stack.StateFactory.LevelSelectionState(s.world)
 		stack.Pop()
 		stack.Pop()
 		stack.Switch(st)

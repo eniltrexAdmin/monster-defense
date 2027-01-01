@@ -22,13 +22,14 @@ type EbitenGame struct {
 }
 
 func NewGame() EbitenGame {
-	sess := campaign.NewSession(data.TotalLevels)
+	worlds := data.Worlds()
+	sess := campaign.NewSession(worlds)
 	ebiten_sound.Load()
 
 	factory := state_factory.NewCanonTowerDefenseStaticStateFactory(&sess, assets.LoadImages())
 
 	stateStack := states.NewStateStack(factory)
-	levelSelection := factory.Create(states.LevelSelectionStateName, &stateStack)
+	levelSelection := factory.LevelSelectionState(worlds[0])
 	stateStack.Push(levelSelection)
 	stateStack.Push(presentation_state.NewPresentationState())
 

@@ -25,9 +25,9 @@ type Level struct {
 	hover  bool
 }
 
-func NewLevelSet(session *campaign.Session, bf *gui_helpers.ButtonFactory) []*Level {
+func NewLevelSet(session *campaign.Session, world campaign.World, bf *gui_helpers.ButtonFactory) []*Level {
 	var levels []*Level
-	for _, level := range session.Levels() {
+	for _, level := range world.Levels() {
 		levels = append(levels, NewEbitenLevel(
 			level, session.IsLevelCompleted(level), session.IsLevelUnlocked(level), bf))
 	}

@@ -3,15 +3,31 @@ package data
 import (
 	"canon-tower-defense/game/battle"
 	"canon-tower-defense/game/campaign"
+	"fmt"
 )
 
 const TotalLevels int = 8
+const TotalWorlds int = 1
 
 type HardcodedLevelGenerator struct{}
 
-// Generate returns the level; levels not made yet return Level1.
+func Worlds() []campaign.World {
+	return []campaign.World{
+		campaign.NewWorld("Caves of Titania", 1, 8),
+	}
+}
+
 func (lg HardcodedLevelGenerator) Generate(level campaign.Level) (*battle.Battleground, battle.MonsterTeam) {
-	switch level.Number() {
+	switch level.World().Number() {
+	case 1:
+		return lg.world1Level(level.Number())
+	default:
+		panic(fmt.Sprintf("world %d has no levels", level.World().Number()))
+	}
+}
+
+func (lg HardcodedLevelGenerator) world1Level(levelNumber int) (*battle.Battleground, battle.MonsterTeam) {
+	switch levelNumber {
 	case 8:
 		return Level8()
 	case 7:

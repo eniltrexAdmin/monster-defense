@@ -22,12 +22,13 @@ type LevelSelection struct {
 
 func NewLevelSelection(
 	sesPointer *campaign.Session,
+	world campaign.World,
 	buildings *ebiten.Image,
 	moneyImage *ebiten.Image,
 	bf *gui_helpers.ButtonFactory) LevelSelection {
 	state := LevelSelection{
 		sesPointer: sesPointer,
-		levels:     NewLevelSet(sesPointer, bf),
+		levels:     NewLevelSet(sesPointer, world, bf),
 		shop:       newShopSprite(buildings),
 		mc:         shared.NewMoneyCounter(moneyImage),
 	}
@@ -76,13 +77,11 @@ func (p LevelSelection) shopSelected(po image.Point) bool {
 }
 
 func GoBattle(stack *states.StateStack, level campaign.Level) {
-	bs := stack.StateFactory.Create(states.BattleStateName, level)
-	stack.Switch(bs)
+	stack.Switch(stack.StateFactory.BattleState(level))
 }
 
 func GoShop(stack *states.StateStack) {
-	bs := stack.StateFactory.Create(states.ShopStateName)
-	stack.Push(bs)
+	stack.Push(stack.StateFactory.ShopState())
 }
 
 func (p LevelSelection) Draw(screen *ebiten.Image) {
