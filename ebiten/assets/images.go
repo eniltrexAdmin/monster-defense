@@ -12,10 +12,18 @@ const BuildingsScale float64 = 2
 
 type Images struct {
 	Buildings      *ebiten.Image
+	World          WorldImages
 	ShopIcons      ShopIcons
 	Button         ButtonImages
 	QuantityButton ButtonImages
+	BackButton     ButtonImages
+	BackArrow      *ebiten.Image
 	Box            *ebiten.Image
+}
+
+type WorldImages struct {
+	Map, Fog *ebiten.Image
+	Levels   []*ebiten.Image
 }
 
 type ShopIcons struct {
@@ -32,6 +40,16 @@ type ButtonImages struct {
 func LoadImages() Images {
 	return Images{
 		Buildings: DecodeImage(Buildings),
+		World: WorldImages{
+			Map: DecodeImage(worldMap),
+			Fog: DecodeImage(worldFog),
+			Levels: []*ebiten.Image{
+				DecodeImage(world1Levels),
+				DecodeImage(world2Levels),
+				DecodeImage(world3Levels),
+				DecodeImage(world4Levels),
+			},
+		},
 		ShopIcons: ShopIcons{
 			Money:  DecodeImage(money),
 			Hp:     DecodeImage(HpIcon),
@@ -47,7 +65,13 @@ func LoadImages() Images {
 			Pressed:  DecodeImage(QuantityButtonPressed),
 			Selected: DecodeImage(QuantityButtonSelected),
 		},
-		Box: DecodeImage(backgroundBox),
+		BackButton: ButtonImages{
+			Normal:   DecodeImage(buttonBackNormal),
+			Pressed:  DecodeImage(buttonBackPressed),
+			Selected: DecodeImage(buttonBackSelected),
+		},
+		BackArrow: DecodeImage(backArrow),
+		Box:       DecodeImage(backgroundBox),
 	}
 }
 

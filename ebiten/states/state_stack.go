@@ -16,6 +16,7 @@ type State interface {
 }
 
 type StateFactory interface {
+	WorldSelectionState() State
 	LevelSelectionState(world campaign.World) State
 	BattleState(level campaign.Level) State
 	ShopState() State

@@ -10,7 +10,7 @@ import (
 	"golang.org/x/image/font/basicfont"
 )
 
-const disabledAlpha = 0.4
+const disabledAlpha = 0.6
 
 // Button is a button image with a label on it, always the same size.
 // It shows "selected" while the mouse is over it, "pressed" if it's marked as pressed
@@ -18,6 +18,7 @@ const disabledAlpha = 0.4
 type Button struct {
 	sprite    ebiten_sprite.EbitenSprite
 	images    assets.ButtonImages
+	icon      *ebiten_sprite.EbitenSprite // nil when it has a label
 	label     string
 	textScale float64
 	textColor color.Color
@@ -28,7 +29,6 @@ type Button struct {
 func (b *Button) Contains(p image.Point) bool {
 	return b.sprite.InBounds(p)
 }
-
 
 func (b *Button) IsClicked(p image.Point) bool {
 	return !b.disabled && b.Contains(p)
@@ -62,6 +62,10 @@ func (b *Button) Draw(screen *ebiten.Image) {
 		b.sprite.Image = b.images.Normal
 	}
 	b.sprite.DrawWithFade(screen, float32(alpha))
+	if b.icon != nil {
+		b.icon.DrawWithFade(screen, float32(alpha))
+		return
+	}
 	DrawTextCentered(screen, b.label, basicfont.Face7x13, b.textScale, b.sprite.GetRectangle(), fadeColor(b.textColor, alpha))
 }
 

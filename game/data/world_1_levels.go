@@ -24,6 +24,8 @@ import (
 //│ 8     │ your old 5, plus 4 guards │ 123           │
 //└───────┴───────────────────────────┴───────────────┘
 
+var world1Levels = []levelBuilder{Level1, Level2, Level3, Level4, Level5, Level6, Level7, Level8}
+
 func Level1() (*battle.Battleground, battle.MonsterTeam) {
 	const columns, rows, visibleRows = 5, 9, 5
 	bg := battle.NewBattleGround(columns, rows, visibleRows)
@@ -112,7 +114,6 @@ func Level5() (*battle.Battleground, battle.MonsterTeam) {
 	return bg, enemies
 }
 
-
 func Level6() (*battle.Battleground, battle.MonsterTeam) {
 	const columns, rows, visibleRows = 6, 18, 5
 	bg := battle.NewBattleGround(columns, rows, visibleRows)
@@ -172,7 +173,6 @@ func Level7() (*battle.Battleground, battle.MonsterTeam) {
 
 	return bg, enemies
 }
-
 
 func Level8() (*battle.Battleground, battle.MonsterTeam) {
 	const columns, rows, visibleRows = 5, 9, 5

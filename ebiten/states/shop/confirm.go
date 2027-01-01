@@ -66,7 +66,6 @@ type ConfirmState struct {
 func newConfirmState(
 	boxFactory *gui_helpers.BoxFactory,
 	buttonFactory *gui_helpers.ButtonFactory,
-	quantityButtonFactory *gui_helpers.ButtonFactory,
 	icons assets.ShopIcons,
 	session *campaign.Session,
 	offer campaign.ShopOffer,
@@ -94,9 +93,9 @@ func newConfirmState(
 
 	// "-" at the left end of the row, "+" at the right end, the text between them.
 	quantityY := float64(quantityRow.Min.Y)
-	minus := quantityButtonFactory.NewButton(
+	minus := buttonFactory.NewQuantityButton(
 		float64(inner.Min.X-quantityButtonMargin), quantityY, "-", quantityButtonWidth)
-	plus := quantityButtonFactory.NewButton(
+	plus := buttonFactory.NewQuantityButton(
 		float64(inner.Max.X+quantityButtonMargin)-quantityButtonWidth, quantityY, "+", quantityButtonWidth)
 
 	quantityArea := quantityRow

@@ -26,11 +26,9 @@ func NewGame() EbitenGame {
 	sess := campaign.NewSession(worlds)
 	ebiten_sound.Load()
 
-	factory := state_factory.NewCanonTowerDefenseStaticStateFactory(&sess, assets.LoadImages())
-
+	factory := state_factory.NewMonsterTowerDefenseStaticStateFactory(&sess, assets.LoadImages())
 	stateStack := states.NewStateStack(factory)
-	levelSelection := factory.LevelSelectionState(worlds[0])
-	stateStack.Push(levelSelection)
+	stateStack.Push(factory.WorldSelectionState())
 	stateStack.Push(presentation_state.NewPresentationState())
 
 	return EbitenGame{

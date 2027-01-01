@@ -7,25 +7,25 @@ import (
 	"canon-tower-defense/ebiten/states/battle_state"
 	"canon-tower-defense/ebiten/states/level_selection"
 	"canon-tower-defense/ebiten/states/shop"
+	"canon-tower-defense/ebiten/states/world_selection"
 	"canon-tower-defense/game/campaign"
 	"canon-tower-defense/game/data"
 )
 
 type MonsterDefenseStaticStateFactory struct {
-	sessPointer           *campaign.Session
-	images                assets.Images
-	boxFactory            *gui_helpers.BoxFactory
-	buttonFactory         *gui_helpers.ButtonFactory
-	quantityButtonFactory *gui_helpers.ButtonFactory
+	sessPointer   *campaign.Session
+	images        assets.Images
+	boxFactory    *gui_helpers.BoxFactory
+	buttonFactory *gui_helpers.ButtonFactory
 }
 
-func NewCanonTowerDefenseStaticStateFactory(sesPointer *campaign.Session, images assets.Images) MonsterDefenseStaticStateFactory {
+func NewMonsterTowerDefenseStaticStateFactory(sesPointer *campaign.Session, images assets.Images) MonsterDefenseStaticStateFactory {
 	return MonsterDefenseStaticStateFactory{
-		sessPointer:           sesPointer,
-		images:                images,
-		boxFactory:            gui_helpers.NewBoxFactory(images.Box),
-		buttonFactory:         gui_helpers.NewButtonFactory(images.Button),
-		quantityButtonFactory: gui_helpers.NewQuantityButtonFactory(images.QuantityButton),
+		sessPointer: sesPointer,
+		images:      images,
+		boxFactory:  gui_helpers.NewBoxFactory(images.Box),
+		buttonFactory: gui_helpers.NewButtonFactory(
+			images.Button, images.QuantityButton, images.BackButton, images.BackArrow),
 	}
 }
 
@@ -39,8 +39,18 @@ func (sgs MonsterDefenseStaticStateFactory) BattleState(level campaign.Level) st
 		sgs.boxFactory)
 }
 
+func (sgs MonsterDefenseStaticStateFactory) WorldSelectionState() states.State {
+	return world_selection.NewWorldSelection(sgs.sessPointer, sgs.images.World)
+}
+
 func (sgs MonsterDefenseStaticStateFactory) LevelSelectionState(world campaign.World) states.State {
-	return level_selection.NewLevelSelection(sgs.sessPointer, world, sgs.images.Buildings, sgs.images.ShopIcons.Money, sgs.buttonFactory)
+	return level_selection.NewLevelSelection(
+		sgs.sessPointer,
+		world,
+		sgs.images.World.Levels[world.Number()-1],
+		sgs.images.Buildings,
+		sgs.images.ShopIcons.Money,
+		sgs.buttonFactory)
 }
 
 func (sgs MonsterDefenseStaticStateFactory) ShopState() states.State {
@@ -49,6 +59,5 @@ func (sgs MonsterDefenseStaticStateFactory) ShopState() states.State {
 		data.HardcodedShopCatalog{},
 		sgs.boxFactory,
 		sgs.buttonFactory,
-		sgs.quantityButtonFactory,
 		sgs.images.ShopIcons)
 }

@@ -15,6 +15,8 @@ func NewWorld(name string, number, totalLevels int) World {
 	return World{name: name, number: number, totalLevels: totalLevels}
 }
 
+func (w World) Name() string { return w.name }
+
 func (w World) Number() int { return w.number }
 
 func (w World) Levels() []Level {

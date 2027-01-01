@@ -4,7 +4,30 @@ import (
 	_ "embed"
 )
 
+// World selection
+
+//go:embed "world_selection/world_map.png"
+var worldMap []byte
+
+//go:embed "world_selection/world_fog.png"
+var worldFog []byte
+
 // Level selection
+
+//go:embed "level_selection/world_1.png"
+var world1Levels []byte
+
+//go:embed "level_selection/world_2.png"
+var world2Levels []byte
+
+//go:embed "level_selection/world_3.png"
+var world3Levels []byte
+
+//go:embed "level_selection/world_4.png"
+var world4Levels []byte
+
+//go:embed "ui/back_arrow.png"
+var backArrow []byte
 
 //go:embed logo.png
 var LogoPng []byte
@@ -20,6 +43,15 @@ var buttonPressed []byte
 
 //go:embed "ui/button_selected.png"
 var buttonSelected []byte
+
+//go:embed "ui/button_back_normal.png"
+var buttonBackNormal []byte
+
+//go:embed "ui/button_back_pressed.png"
+var buttonBackPressed []byte
+
+//go:embed "ui/button_back_selected.png"
+var buttonBackSelected []byte
 
 //go:embed "ui/background_box.png"
 var backgroundBox []byte

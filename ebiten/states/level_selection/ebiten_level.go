@@ -15,6 +15,7 @@ const (
 	levelHeightPadding = 10
 	levelButtonWidth   = 192.0                                            // almost half of the 450 screen
 	levelButtonHeight  = levelButtonWidth / gui_helpers.ButtonAspectRatio // 64
+	levelsTop          = titleBarHeight + 10
 )
 
 // Level is the button of one level: pressed when it's completed, and it plays a sound
@@ -38,7 +39,7 @@ func NewEbitenLevel(level campaign.Level, completed bool, unlocked bool, bf *gui
 	// Single column
 	posX := constants.ScreenWidth/2 - levelButtonWidth/2
 	row := level.Number() - 1
-	posY := 10 + float64(row)*(levelButtonHeight+levelHeightPadding)
+	posY := levelsTop + float64(row)*(levelButtonHeight+levelHeightPadding)
 
 	button := bf.NewButton(posX, posY, fmt.Sprintf("LEVEL %d", level.Number()), levelButtonWidth)
 	button.SetPressed(completed)
